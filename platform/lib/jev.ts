@@ -8,7 +8,7 @@
  *    other model call. Its model is GATEWAY_JEV_MODEL in ai-routing.ts, from
  *    https://ai-gateway.vercel.sh/typesafe/v1/models.
  * 2. TypeSafe directly, when TYPESAFE_API_KEY is set.
- * 3. OpenRouter's Decisions API. Taken from Bishop-Platform, which found the
+ * 3. OpenRouter's Decisions API, only when the gateway is off. Taken from Bishop-Platform, which found the
  *    two things that cost time: the endpoint is /api/alpha/decisions
  *    (/api/v1/decisions is a 404 that reads like "model unavailable"), and it
  *    needs prepaid credit, so a trial balance answers 402.
@@ -56,8 +56,10 @@ function routes(): Route[] {
       key: typesafe,
       model: 'jev-latest',
     });
+  // Not behind the gateway: with it on, every model call goes there, and an
+  // OpenRouter balance at zero only turned a gateway refusal into a slower 402.
   const openrouter = process.env.OPENROUTER_API_KEY?.trim();
-  if (openrouter)
+  if (openrouter && !gatewayEnabled())
     list.push({
       provider: 'openrouter',
       url: 'https://openrouter.ai/api/alpha/decisions',

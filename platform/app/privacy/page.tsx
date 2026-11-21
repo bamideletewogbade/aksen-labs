@@ -69,8 +69,8 @@ export default function PrivacyPage() {
               <strong>Resend</strong> delivers the enquiry emails.
             </li>
             <li>
-              <strong>OpenRouter</strong> runs the AI models behind the agents
-              and the assistant.
+              <strong>Vercel AI Gateway</strong> runs the AI models behind the
+              agents and the assistant.
             </li>
             <li>
               <strong>WhatsApp, owned by Meta</strong>, carries the conversation

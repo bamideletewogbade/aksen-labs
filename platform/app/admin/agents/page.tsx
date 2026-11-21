@@ -5,6 +5,7 @@ import {
   gatewayModels,
 } from '@/lib/ai-routing';
 import { AiConnectionCheck } from '@/components/ai-connection-check';
+import { GATEWAY_IMAGE_MODEL, videoModel } from '@/lib/openrouter';
 import { desc, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { AdminTabs } from '@/components/admin-tabs';
@@ -302,7 +303,7 @@ export default async function AdminAgentsPage({
                     <small>MODEL ROUTE</small>
                     <h2>
                       {gateway
-                        ? 'Vercel AI Gateway, OpenRouter behind it'
+                        ? 'Vercel AI Gateway'
                         : config.mode === 'auto'
                           ? 'OpenRouter, automatic routing'
                           : 'OpenRouter, default routing'}
@@ -317,41 +318,52 @@ export default async function AdminAgentsPage({
                   </span>
                 </div>
                 {/* Two facts answer almost every visit to this panel: which models
-            a request tries, and in what order. The gateway takes every call
-            when its key is set, web search included; OpenRouter only sees a
-            call the gateway refused. Model identifiers are set in monospace
+            a request tries, and in what order. With its key set the gateway
+            takes every call, web search, images and video included, and
+            OpenRouter is not used. Model identifiers are set in monospace
             because they are compared character by character. */}
                 <dl className="ai-routing-facts">
-                  {gateway && (
+                  {gateway ? (
+                    <>
+                      <div>
+                        <dt>Gateway order</dt>
+                        <dd className="ai-routing-chain">
+                          {gatewayModels().map((model, index) => (
+                            <span key={model}>
+                              {index > 0 && <i aria-hidden="true">→</i>}
+                              <code>{model}</code>
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Images and video</dt>
+                        <dd className="ai-routing-chain">
+                          <code>
+                            {process.env.AI_GATEWAY_IMAGE_MODEL?.trim() ||
+                              GATEWAY_IMAGE_MODEL}
+                          </code>
+                          <code>{videoModel()}</code>
+                        </dd>
+                      </div>
+                    </>
+                  ) : (
                     <div>
-                      <dt>Gateway order</dt>
+                      <dt>Request order</dt>
                       <dd className="ai-routing-chain">
-                        {gatewayModels().map((model, index) => (
-                          <span key={model}>
-                            {index > 0 && <i aria-hidden="true">→</i>}
-                            <code>{model}</code>
-                          </span>
-                        ))}
+                        {openrouter ? (
+                          config.models.map((model, index) => (
+                            <span key={model}>
+                              {index > 0 && <i aria-hidden="true">→</i>}
+                              <code>{model}</code>
+                            </span>
+                          ))
+                        ) : (
+                          <span>No AI key set, so the call fails</span>
+                        )}
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt>
-                      {gateway ? 'If the gateway refuses' : 'Request order'}
-                    </dt>
-                    <dd className="ai-routing-chain">
-                      {openrouter ? (
-                        config.models.map((model, index) => (
-                          <span key={model}>
-                            {index > 0 && <i aria-hidden="true">→</i>}
-                            <code>{model}</code>
-                          </span>
-                        ))
-                      ) : (
-                        <span>No OpenRouter key, so the call fails</span>
-                      )}
-                    </dd>
-                  </div>
                 </dl>
 
                 <details className="ai-routing-more">
@@ -359,14 +371,16 @@ export default async function AdminAgentsPage({
                     How a model gets chosen, and what it may cost
                   </summary>
                   <dl className="ai-routing-facts">
-                    <div>
-                      <dt>Auto-router candidates</dt>
-                      <dd>
-                        {config.allowedModels.length
-                          ? config.allowedModels.join(', ')
-                          : 'OpenRouter candidates, subject to account settings'}
-                      </dd>
-                    </div>
+                    {!gateway && (
+                      <div>
+                        <dt>Auto-router candidates</dt>
+                        <dd>
+                          {config.allowedModels.length
+                            ? config.allowedModels.join(', ')
+                            : 'OpenRouter candidates, subject to account settings'}
+                        </dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Output limits</dt>
                       <dd>
@@ -409,8 +423,10 @@ export default async function AdminAgentsPage({
                     reasoning models; short-answer prompts still request concise
                     answers. Cost tiers guide selection;{' '}
                     <strong>they are not a spending cap</strong>. Set hard
-                    budget limits in OpenRouter. Image and video generation keep
-                    their separate media models.
+                    budget limits in{' '}
+                    {gateway ? 'the Vercel AI Gateway dashboard' : 'OpenRouter'}
+                    . Image and video generation keep their separate media
+                    models.
                   </p>
                 </details>
 

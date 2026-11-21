@@ -103,7 +103,7 @@ export default async function AdminPage() {
           </Link>
         </div>
       ) : (
-        <>
+        <div className="daily-layout">
           <nav className="daily-shortcuts" aria-label="Daily work">
             {shortcuts.map(({ href, Icon, count, label, detail }) => (
               <Link
@@ -137,7 +137,7 @@ export default async function AdminPage() {
               </p>
             )}
           </section>
-        </>
+        </div>
       )}
     </section>
   );

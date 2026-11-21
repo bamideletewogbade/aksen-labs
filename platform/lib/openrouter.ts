@@ -19,7 +19,24 @@ function gatewayKey(): string {
 }
 
 export const DEFAULT_IMAGE_MODEL = 'openai/gpt-image-1';
+/**
+ * The gateway's nearest to DEFAULT_IMAGE_MODEL, which it does not list.
+ * Checked against https://ai-gateway.vercel.sh/v1/models on 27 Oct 2026.
+ * AI_GATEWAY_IMAGE_MODEL overrides it.
+ */
+export const GATEWAY_IMAGE_MODEL = 'openai/gpt-image-1-mini';
+/** Listed by both routes under the same id. */
 export const DEFAULT_VIDEO_MODEL = 'bytedance/seedance-2.0-mini';
+
+function gatewayImageModel() {
+  return process.env.AI_GATEWAY_IMAGE_MODEL?.trim() || GATEWAY_IMAGE_MODEL;
+}
+export function videoModel() {
+  return (
+    (gatewayEnabled() && process.env.AI_GATEWAY_VIDEO_MODEL?.trim()) ||
+    DEFAULT_VIDEO_MODEL
+  );
+}
 
 function apiKey(): string {
   const key = process.env.OPENROUTER_API_KEY;
@@ -76,15 +93,16 @@ const SYSTEM_STYLE =
  * models go to the gateway with those same ids: every id the app names was
  * checked against https://ai-gateway.vercel.sh/v1/models on 20 Oct 2026,
  * after the OpenRouter balance ran out and the mapper, which names its models,
- * was the one feature the gateway could not rescue. OpenRouter follows the
- * gateway as a second chance, so a refused key or an exhausted budget degrades
- * to the old route instead of failing the visitor.
+ * was the one feature the gateway could not rescue.
+ *
+ * With the gateway on it is the only route. OpenRouter used to follow it as a
+ * second chance, but with that balance at zero the second chance was a 402
+ * that added a round trip to every failure and hid the gateway's own error
+ * behind it. OpenRouter is used only when the gateway is not configured, or
+ * AI_PROVIDER=openrouter turns it off.
  */
 function chatRoutes(): ChatRoute[] {
-  const openrouter = !!process.env.OPENROUTER_API_KEY?.trim();
-  if (gatewayEnabled())
-    return openrouter ? ['gateway', 'openrouter'] : ['gateway'];
-  return ['openrouter'];
+  return gatewayEnabled() ? ['gateway'] : ['openrouter'];
 }
 
 type Completion = {
@@ -397,9 +415,10 @@ export async function generateImage(options: {
   model: string;
   costMicros?: number;
 }> {
+  const gateway = gatewayEnabled();
   const {
     prompt,
-    model = DEFAULT_IMAGE_MODEL,
+    model = gateway ? gatewayImageModel() : DEFAULT_IMAGE_MODEL,
     referenceImages,
     aspectRatio,
     size,
@@ -408,6 +427,24 @@ export async function generateImage(options: {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    if (gateway) {
+      const { gatewayImage } = await import('./gateway-media');
+      const image = await gatewayImage({
+        apiKey: gatewayKey(),
+        model,
+        prompt,
+        referenceUrls: (referenceImages || []).map((ref) => ref.url),
+        aspectRatio,
+        size,
+        signal: controller.signal,
+      });
+      return {
+        base64: image.base64,
+        mediaType: image.mediaType,
+        model,
+        costMicros: toCostMicros(image.costDollars),
+      };
+    }
     const response = await fetch(`${OPENROUTER_BASE}/images`, {
       method: 'POST',
       signal: controller.signal,
@@ -453,12 +490,24 @@ export async function submitVideo(options: {
 }): Promise<{ id: string; pollingUrl: string; status: string }> {
   const {
     prompt,
-    model = DEFAULT_VIDEO_MODEL,
+    model = videoModel(),
     referenceImages,
     duration,
     aspectRatio,
     generateAudio,
   } = options;
+  if (gatewayEnabled()) {
+    const { gatewayVideoStart } = await import('./gateway-media');
+    return gatewayVideoStart({
+      apiKey: gatewayKey(),
+      model,
+      prompt,
+      referenceUrls: (referenceImages || []).map((ref) => ref.url),
+      duration,
+      aspectRatio,
+      generateAudio,
+    });
+  }
   const response = await fetch(`${OPENROUTER_BASE}/videos`, {
     method: 'POST',
     headers: {
@@ -487,12 +536,29 @@ export async function submitVideo(options: {
   return { id: data.id, pollingUrl: data.polling_url, status: data.status };
 }
 
-export async function pollVideo(pollingUrl: string): Promise<{
+/**
+ * Asks how a render is going, by whatever the job saved when it started: a
+ * gateway handle, or an OpenRouter polling URL for jobs from before the move.
+ */
+export async function pollVideo(
+  pollingUrl: string,
+  model: string = DEFAULT_VIDEO_MODEL,
+): Promise<{
   status: string;
   unsignedUrls?: string[];
   error?: string;
   costMicros?: number;
 }> {
+  const { GATEWAY_JOB_PREFIX, gatewayVideoStatus } =
+    await import('./gateway-media');
+  if (pollingUrl.startsWith(GATEWAY_JOB_PREFIX)) {
+    const status = await gatewayVideoStatus({
+      apiKey: gatewayKey(),
+      model,
+      pollingUrl,
+    });
+    return { ...status, costMicros: toCostMicros(status.costDollars) };
+  }
   const response = await fetch(pollingUrl, {
     headers: { Authorization: `Bearer ${apiKey()}` },
   });

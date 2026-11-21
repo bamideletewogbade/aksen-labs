@@ -93,7 +93,10 @@ export function SupportChat({
             )
           : [],
       );
-      setFallback(data.source !== 'openrouter');
+      // A model answer comes from either route ('gateway' or 'openrouter');
+      // anything else is saved text. Checking for 'openrouter' alone marked
+      // every gateway answer as a fallback.
+      setFallback(data.source !== 'gateway' && data.source !== 'openrouter');
       if (data.handoff?.needed)
         setHandoff(
           scenario

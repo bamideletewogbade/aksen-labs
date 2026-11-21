@@ -2404,11 +2404,13 @@
 @media screen {
   .admin-refresh .template-desk-layout {
     display: grid;
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    gap: 22px;
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    gap: 28px;
     align-items: start;
   }
 
+  /* The catalog is a plain list, not a panel, so the document is the only
+     boxed thing on the page. */
   .admin-refresh .template-catalog {
     display: flex;
     flex-direction: column;
@@ -2440,117 +2442,54 @@
     background: #ffffff !important;
   }
 
-  .admin-refresh .template-stage-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #eef3ea;
-  }
-
-  .admin-refresh .template-stage-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 6px;
-    border: 1px solid #e0e8db;
-    background: #f7faf3;
-    color: #2c6b2f;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    min-height: 28px;
-  }
-
-  .admin-refresh .template-stage-tab.active {
-    background: #175b3b;
-    color: #ffffff;
-    border-color: #175b3b;
-  }
-
-  .admin-refresh .template-stage-tab .tab-count {
-    opacity: 0.75;
-    font-size: 11px;
-  }
-
   .admin-refresh .template-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
     overflow-y: auto;
     padding-right: 4px;
-    max-height: 520px;
+    min-height: 0;
   }
 
-  .admin-refresh .template-card {
+  .admin-refresh .template-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 11px 13px;
-    border-radius: 8px;
-    border: 1px solid #e0e8db;
-    background: #ffffff;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease;
+    gap: 1px;
   }
 
-  .admin-refresh .template-card:hover {
-    border-color: #175b3b;
-    background: #fcfdfa;
-  }
-
-  .admin-refresh .template-card.selected {
-    border-color: #175b3b;
-    background: #f3f8ee;
-    box-shadow: 0 0 0 1px #175b3b;
-  }
-
-  .admin-refresh .template-card-header {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .admin-refresh .template-card-title {
-    font-size: 13px;
-    color: #1a3c26;
-    line-height: 1.35;
-  }
-
-  .admin-refresh .template-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 7px;
-    border-radius: 4px;
+  .admin-refresh .template-group-label {
+    padding: 0 10px 4px;
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    color: #7a9276;
   }
 
-  .admin-refresh .stage-pill {
-    background: #eaf3e4;
-    color: #175b3b;
+  .admin-refresh .template-row {
+    display: block;
+    width: 100%;
+    padding: 7px 10px !important;
+    min-height: 0 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #2a4a33 !important;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
   }
 
-  .admin-refresh .kind-pill {
-    background: #f0f3ec;
-    color: #536e52;
+  .admin-refresh .template-row:hover {
+    background: #f1f6ec !important;
   }
 
-  .admin-refresh .pill-done {
-    background: #def0d4;
-    color: #1a5c2d;
-  }
-
-  .admin-refresh .pill-pending {
-    background: #fbf2db;
-    color: #8c5d10;
+  .admin-refresh .template-row.selected {
+    background: #e4efdc !important;
+    color: #123f28 !important;
+    font-weight: 600;
   }
 
   .admin-refresh .template-catalog-footer {
@@ -2585,32 +2524,58 @@
   .admin-refresh .template-workspace-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #eef3ea;
   }
 
-  .admin-refresh .template-active-meta h2 {
-    margin: 0 0 6px 0;
-    font-size: 20px;
-    color: #153c24;
-    font-weight: 700;
+  .admin-refresh .template-active-meta {
+    flex: 1;
+    min-width: 0;
   }
 
-  .admin-refresh .template-meta-tags {
-    display: flex;
-    gap: 8px;
+  /* Reads as the heading until focused, when it shows it is editable. */
+  .admin-refresh .template-title-input {
+    width: 100%;
+    margin: 0 0 2px -8px;
+    padding: 2px 8px !important;
+    min-height: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    color: #153c24 !important;
+  }
+
+  .admin-refresh .template-title-input:hover {
+    border-color: #e0e8db !important;
+  }
+
+  .admin-refresh .template-title-input:focus {
+    border-color: #175b3b !important;
+    background: #ffffff !important;
+  }
+
+  .admin-refresh .template-bracket-count {
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    font-size: 13px;
+    color: #8c5d10;
+  }
+
+  .admin-refresh .template-bracket-count.done {
+    color: #1a5c2d;
   }
 
   .admin-refresh .template-view-switcher {
     display: inline-flex;
-    border: 1px solid #d5e0cf;
-    border-radius: 8px;
-    background: #f7faf3;
+    border-radius: 9px;
+    background: #e9f0e4;
     padding: 3px;
     gap: 2px;
   }
@@ -2618,22 +2583,23 @@
   .admin-refresh .template-view-switcher button {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
+    gap: 6px;
+    padding: 6px 14px !important;
     border: none !important;
-    border-radius: 6px;
+    border-radius: 7px !important;
     background: transparent !important;
-    color: #4b6a4a;
-    font-size: 12px;
+    color: #4b6a4a !important;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    min-height: 28px !important;
+    min-height: 32px !important;
+    box-shadow: none !important;
   }
 
   .admin-refresh .template-view-switcher button.active {
     background: #ffffff !important;
-    color: #175b3b !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    color: #153c24 !important;
+    box-shadow: 0 1px 2px rgba(21, 60, 36, 0.12) !important;
     font-weight: 600;
   }
 
@@ -2720,34 +2686,6 @@
     background: #12472e !important;
   }
 
-  .admin-refresh .btn-reset-var {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #ffffff !important;
-    color: #4b6a4a !important;
-    font-size: 12px;
-    padding: 7px 12px !important;
-    min-height: 34px !important;
-    border-radius: 6px !important;
-    border: 1px solid #d5e0cf !important;
-    cursor: pointer;
-  }
-
-  .admin-refresh .template-title-label {
-    display: grid;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #2c6b2f;
-  }
-
-  .admin-refresh .template-title-label input {
-    font-size: 14px;
-    font-weight: 600;
-    border-color: #d5e0cf !important;
-  }
-
   /* Editor and Preview Split Container */
   .admin-refresh .template-editor-container {
     display: grid;
@@ -2797,6 +2735,52 @@
     line-height: 1.65;
   }
 
+  /* Templates: the document is the one box on the page. Edit and Preview
+     share a height so switching between them does not move the buttons. */
+  .admin-refresh .template-workspace .template-fill-panel {
+    background: #ffffff;
+    border-color: #e0e8db;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .admin-refresh .template-workspace .template-editor-container {
+    min-height: 0;
+  }
+
+  .admin-refresh .template-workspace .template-editor-pane textarea,
+  .admin-refresh .template-workspace .template-preview-pane {
+    height: clamp(420px, 62vh, 760px);
+    min-height: 0;
+    max-height: none;
+    border: 1px solid #e0e8db !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+  }
+
+  .admin-refresh .template-workspace .template-editor-pane textarea {
+    padding: 22px 26px !important;
+    font-size: 13.5px;
+    line-height: 1.75;
+    resize: none;
+  }
+
+  .admin-refresh .template-workspace .template-editor-pane textarea:focus {
+    border-color: #9fbf94 !important;
+    box-shadow: 0 0 0 3px rgba(23, 91, 59, 0.08) !important;
+    outline: none;
+  }
+
+  .admin-refresh .template-workspace .template-preview-pane {
+    padding: 26px 32px;
+    overflow-y: auto;
+  }
+
+  .admin-refresh .template-workspace .template-action-bar {
+    padding-top: 0;
+    border-top: none;
+  }
+
   /* Action toolbar */
   .admin-refresh .template-action-bar {
     display: flex;
@@ -2818,6 +2802,26 @@
     display: flex;
     gap: 10px;
     align-items: center;
+  }
+
+  .admin-refresh .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px !important;
+    min-height: 34px !important;
+    font-size: 13px;
+    font-weight: 500;
+    border: none !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #3d5e44 !important;
+    cursor: pointer;
+  }
+
+  .admin-refresh .btn-quiet:hover:not(:disabled) {
+    background: #f1f6ec !important;
+    color: #175b3b !important;
   }
 
   .admin-refresh .btn-action {

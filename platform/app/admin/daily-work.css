@@ -13,9 +13,29 @@
 .admin-main-links svg {
   flex: none;
 }
-.daily-home,
-.money-overview {
-  max-width: 1200px;
+/* Wide screens: the list of what to do takes the main column and the three
+   counts become a side column, so "Start here" is the first thing in view
+   rather than sitting under a row of tiles. Source order stays counts first
+   for phones, where they collapse to one-line rows. */
+@media (min-width: 1180px) {
+  .daily-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    grid-template-areas: 'main aside';
+    gap: 24px;
+    align-items: start;
+  }
+  .daily-layout .daily-priorities {
+    grid-area: main;
+  }
+  .daily-layout .daily-shortcuts {
+    grid-area: aside;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 0;
+    position: sticky;
+    top: 20px;
+  }
 }
 .daily-shortcuts {
   display: grid;

@@ -6,8 +6,9 @@
  *
  * The same lesson as Kanea's probe:intake: a gate is only as good as its
  * wording, so run known good and known bad reports three times each and count
- * misses and false alarms before trusting it. Uses OPENROUTER_API_KEY from
- * .env and spends a few cents. Stores nothing.
+ * misses and false alarms before trusting it. Goes through Vercel AI Gateway
+ * with AI_GATEWAY_API_KEY from .env, as the app does, and spends a few cents.
+ * Stores nothing.
  */
 import fs from 'node:fs';
 import ts from 'typescript';
@@ -25,8 +26,8 @@ const env = Object.fromEntries(
       ];
     }),
 );
-const KEY = process.env.OPENROUTER_API_KEY || env.OPENROUTER_API_KEY;
-if (!KEY) throw new Error('OPENROUTER_API_KEY is not in .env');
+const KEY = process.env.AI_GATEWAY_API_KEY || env.AI_GATEWAY_API_KEY;
+if (!KEY) throw new Error('AI_GATEWAY_API_KEY is not in .env');
 
 const uri = (source) =>
   'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
@@ -50,26 +51,30 @@ const R = await import(rUrl);
 const headers = {
   Authorization: `Bearer ${KEY}`,
   'Content-Type': 'application/json',
-  'X-Title': 'Aksen Labs probe',
 };
+// The app's writer list (GATEWAY_MAPPER_WRITER_MODELS in lib/ai-routing.ts).
 const WRITER = (
   process.env.PROBE_WRITER ||
-  'anthropic/claude-sonnet-5,google/gemini-2.5-flash'
+  process.env.MAPPER_WRITER_GATEWAY_MODELS ||
+  'openai/gpt-4.1,google/gemini-2.5-flash'
 ).split(',');
 
 async function write(messages) {
   const response = await fetch(
-    'https://openrouter.ai/api/v1/chat/completions',
+    'https://ai-gateway.vercel.sh/v1/chat/completions',
     {
       method: 'POST',
       headers,
       body: JSON.stringify({
         model: WRITER[0],
-        models: WRITER.slice(1),
+        // The gateway reads fallbacks here; a top-level `models` is ignored.
+        ...(WRITER.length > 1
+          ? { providerOptions: { gateway: { models: WRITER.slice(1) } } }
+          : {}),
         temperature: 0.3,
         max_tokens: 1800,
         response_format: { type: 'json_object' },
-        reasoning: { effort: 'low', exclude: true },
+        reasoning: { effort: 'low' },
         messages,
       }),
     },
@@ -87,20 +92,24 @@ async function write(messages) {
 
 async function jev(state) {
   const started = Date.now();
-  const response = await fetch('https://openrouter.ai/api/alpha/decisions', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      model: 'typesafe/jev-1.13',
-      state,
-      questions: Object.fromEntries(
-        R.judgeIds.map((id) => [
-          id,
-          { type: 'noul', instructions: R.judgeQuestions[id].instructions },
-        ]),
-      ),
-    }),
-  });
+  // The gateway's TypeSafe-compatible API, as lib/jev.ts uses it.
+  const response = await fetch(
+    'https://ai-gateway.vercel.sh/typesafe/v1/systemone',
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: process.env.AI_GATEWAY_JEV_MODEL || 'liquid/d1-ultra',
+        state,
+        questions: Object.fromEntries(
+          R.judgeIds.map((id) => [
+            id,
+            { type: 'noul', instructions: R.judgeQuestions[id].instructions },
+          ]),
+        ),
+      }),
+    },
+  );
   if (!response.ok) throw new Error(`jev ${response.status}`);
   const body = await response.json();
   const out = {};

@@ -71,23 +71,22 @@ assert.equal(
 assert.equal(calls[0].body.model, jev.GATEWAY_JEV_MODEL);
 assert.equal((await jev.askJev({ state: 's', questions: {} })).fit.noul, 0.8);
 
-// A refused gateway call falls through to OpenRouter's Decisions API.
+// With the gateway on, OpenRouter is not tried: a refused gateway call is the
+// caller's error even with an OpenRouter key present.
 calls.length = 0;
 status = (url) => (url.includes('ai-gateway') ? 402 : 200);
-const rescued = await jev.systemOne({ state: 's', questions: {} });
-assert.equal(rescued.provider, 'openrouter');
-assert.equal(calls.length, 2);
-assert.equal(calls[1].url, 'https://openrouter.ai/api/alpha/decisions');
-assert.equal(calls[1].body.model, jev.JEV_MODEL);
+await assert.rejects(jev.systemOne({ state: 's', questions: {} }));
+assert.equal(calls.length, 1);
+assert.ok(!calls.some((call) => call.url.includes('openrouter.ai')));
 
-// AI_PROVIDER=openrouter turns the gateway off for Jev too.
+// AI_PROVIDER=openrouter turns the gateway off, and OpenRouter answers.
 calls.length = 0;
 status = () => 200;
 process.env.AI_PROVIDER = 'openrouter';
-assert.equal(
-  (await jev.systemOne({ state: 's', questions: {} })).provider,
-  'openrouter',
-);
+const viaOpenRouter = await jev.systemOne({ state: 's', questions: {} });
+assert.equal(viaOpenRouter.provider, 'openrouter');
+assert.equal(calls[0].url, 'https://openrouter.ai/api/alpha/decisions');
+assert.equal(calls[0].body.model, jev.JEV_MODEL);
 delete process.env.AI_PROVIDER;
 
 // TypeSafe direct sits between the two.

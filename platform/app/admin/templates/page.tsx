@@ -13,11 +13,7 @@ export default async function Page({
         <div>
           <small>CLIENT WORK</small>
           <h1>Templates</h1>
-          <p>
-            Standard documents for discovery, agreement, delivery, launch and
-            care. Fill in the client details, check every bracket, then save it
-            to the client.
-          </p>
+          <p>Pick a document, fill every bracket, save it to the client.</p>
         </div>
       </header>
       <OperationsDesk mode="templates" initialLead={lead} />

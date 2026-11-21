@@ -27,14 +27,7 @@ type SavedDraft = {
   trace: { content?: string; sourceLabel?: string };
 };
 
-const STAGES = [
-  'All',
-  'Discover',
-  'Agree',
-  'Deliver',
-  'Launch',
-  'Retain',
-] as const;
+const STAGES = ['Discover', 'Agree', 'Deliver', 'Launch', 'Retain'] as const;
 
 export function OperationsDesk({
   mode = 'operations',
@@ -62,7 +55,6 @@ export function OperationsDesk({
       : operationTasks[0].id,
   );
   const [templateId, setTemplateId] = useState(agencyTemplates[0].id);
-  const [selectedStage, setSelectedStage] = useState<string>('All');
   const [templateSearch, setTemplateSearch] = useState('');
 
   // Quick fill variables for templates
@@ -74,9 +66,10 @@ export function OperationsDesk({
   );
   const [feeVar, setFeeVar] = useState('');
 
-  // View mode: 'split' | 'edit' | 'preview'
+  // Templates open on the editor alone: split panes left each side too
+  // narrow to read beside the catalog.
   const [viewMode, setViewMode] = useState<'split' | 'edit' | 'preview'>(
-    'split',
+    mode === 'templates' ? 'edit' : 'split',
   );
   const [copied, setCopied] = useState(false);
 
@@ -92,20 +85,21 @@ export function OperationsDesk({
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
-  const currentTemplate =
-    agencyTemplates.find((t) => t.id === templateId) || agencyTemplates[0];
-
-  const filteredTemplates = useMemo(() => {
-    return agencyTemplates.filter((t) => {
-      const matchesStage = selectedStage === 'All' || t.stage === selectedStage;
-      const matchesSearch =
-        !templateSearch.trim() ||
-        t.name.toLowerCase().includes(templateSearch.toLowerCase()) ||
-        t.stage.toLowerCase().includes(templateSearch.toLowerCase()) ||
-        t.content.toLowerCase().includes(templateSearch.toLowerCase());
-      return matchesStage && matchesSearch;
-    });
-  }, [selectedStage, templateSearch]);
+  // Grouped by stage so the list reads in delivery order without filter chips.
+  const templateGroups = useMemo(() => {
+    const q = templateSearch.trim().toLowerCase();
+    const matches = agencyTemplates.filter(
+      (t) =>
+        !q ||
+        t.name.toLowerCase().includes(q) ||
+        t.stage.toLowerCase().includes(q) ||
+        t.content.toLowerCase().includes(q),
+    );
+    return STAGES.map((stage) => ({
+      stage,
+      items: matches.filter((t) => t.stage === stage),
+    })).filter((g) => g.items.length > 0);
+  }, [templateSearch]);
 
   const remainingPlaceholders = useMemo(() => {
     const matches = content.match(/\[([^\]]+)\]/g) || [];
@@ -297,69 +291,44 @@ export function OperationsDesk({
   if (mode === 'templates') {
     return (
       <div className="template-desk-layout">
-        {/* Left Column: Template Navigator & Filters */}
-        <section className="admin-panel template-catalog">
+        <nav className="template-catalog" aria-label="Templates">
           <div className="template-search-wrap">
             <Search size={15} className="template-search-icon" />
             <input
               type="search"
               className="template-search"
-              placeholder="Search templates or keywords..."
+              placeholder="Search templates"
               value={templateSearch}
               onChange={(e) => setTemplateSearch(e.target.value)}
             />
           </div>
 
-          <div className="template-stage-tabs" role="tablist">
-            {STAGES.map((stage) => {
-              const count =
-                stage === 'All'
-                  ? agencyTemplates.length
-                  : agencyTemplates.filter((t) => t.stage === stage).length;
-              const isActive = selectedStage === stage;
-              return (
-                <button
-                  key={stage}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`template-stage-tab ${isActive ? 'active' : ''}`}
-                  onClick={() => setSelectedStage(stage)}
-                >
-                  {stage} <span className="tab-count">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-
           <div className="template-list">
-            {filteredTemplates.map((t) => {
-              const isSelected = t.id === templateId;
-              return (
-                <button
-                  type="button"
-                  key={t.id}
-                  className={`template-card ${isSelected ? 'selected' : ''}`}
-                  onClick={() => selectTemplate(t.id)}
-                >
-                  <div className="template-card-header">
-                    <span className="template-pill stage-pill">{t.stage}</span>
-                    <span className="template-pill kind-pill">{t.kind}</span>
-                  </div>
-                  <strong className="template-card-title">{t.name}</strong>
-                </button>
-              );
-            })}
-            {filteredTemplates.length === 0 && (
+            {templateGroups.map((group) => (
+              <div key={group.stage} className="template-group">
+                <small className="template-group-label">{group.stage}</small>
+                {group.items.map((t) => (
+                  <button
+                    type="button"
+                    key={t.id}
+                    aria-current={t.id === templateId ? 'true' : undefined}
+                    className={`template-row ${t.id === templateId ? 'selected' : ''}`}
+                    onClick={() => selectTemplate(t.id)}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            ))}
+            {templateGroups.length === 0 && (
               <p className="ops-status">
                 No templates match &ldquo;{templateSearch}&rdquo;.
               </p>
             )}
           </div>
-        </section>
+        </nav>
 
-        {/* Right Column: Template Studio Workspace */}
-        <section className="admin-panel template-workspace">
+        <section className="template-workspace">
           {error && (
             <p role="alert" className="ops-error">
               {error}
@@ -367,66 +336,52 @@ export function OperationsDesk({
           )}
           {notice && <output className="ops-status">{notice}</output>}
 
-          {/* Active Template Meta & Quick Controls */}
           <div className="template-workspace-header">
             <div className="template-active-meta">
-              <h2>{currentTemplate.name}</h2>
-              <div className="template-meta-tags">
-                <span className="template-pill stage-pill">
-                  {currentTemplate.stage}
-                </span>
-                <span className="template-pill kind-pill">
-                  {currentTemplate.kind}
-                </span>
+              {/* The heading is the saved title, so there is one name to edit. */}
+              <input
+                className="template-title-input"
+                aria-label="Document title"
+                value={title}
+                maxLength={200}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+              <p
+                className={`template-bracket-count ${remainingPlaceholders.length === 0 ? 'done' : ''}`}
+              >
                 {remainingPlaceholders.length === 0 ? (
-                  <span className="template-pill pill-done">
-                    <Check size={12} /> Placeholders complete
-                  </span>
+                  <>
+                    <Check size={13} /> Every bracket filled
+                  </>
                 ) : (
-                  <span className="template-pill pill-pending">
-                    {remainingPlaceholders.length} bracketed{' '}
-                    {remainingPlaceholders.length === 1 ? 'item' : 'items'} to
-                    fill
-                  </span>
+                  `${remainingPlaceholders.length} ${remainingPlaceholders.length === 1 ? 'bracket' : 'brackets'} left to fill`
                 )}
-              </div>
+              </p>
             </div>
 
-            {/* View Mode Toggle */}
             <div className="template-view-switcher">
               <button
                 type="button"
-                className={viewMode === 'split' ? 'active' : ''}
-                title="Split editor and preview"
-                onClick={() => setViewMode('split')}
-              >
-                <Columns2 size={15} /> Split
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'edit' ? 'active' : ''}
-                title="Edit markdown draft"
+                className={viewMode !== 'preview' ? 'active' : ''}
                 onClick={() => setViewMode('edit')}
               >
-                <FileText size={15} /> Edit
+                <FileText size={14} /> Edit
               </button>
               <button
                 type="button"
                 className={viewMode === 'preview' ? 'active' : ''}
-                title="Formatted reading preview"
                 onClick={() => setViewMode('preview')}
               >
-                <Eye size={15} /> Preview
+                <Eye size={14} /> Preview
               </button>
             </div>
           </div>
 
-          {/* Client Quick-Fill Variables Bar */}
-          <details className="template-fill-panel" open>
+          <details className="template-fill-panel">
             <summary className="template-fill-summary">
-              <Zap size={14} /> Client details
+              <Zap size={14} /> Fill in client details
               <small>
-                Fills [client], [project], [owner], [date] and [fee]
+                Replaces [client], [project], [owner], [date], [fee]
               </small>
             </summary>
             <div className="template-var-grid">
@@ -477,31 +432,13 @@ export function OperationsDesk({
                 className="btn-apply-var"
                 onClick={applyQuickFill}
               >
-                <Sparkles size={14} /> Fill Variables into Draft
-              </button>
-              <button
-                type="button"
-                className="btn-reset-var"
-                onClick={resetToMaster}
-              >
-                <RefreshCw size={14} /> Reset Template
+                <Sparkles size={14} /> Fill in
               </button>
             </div>
           </details>
 
-          {/* Document Title */}
-          <label className="template-title-label">
-            Document title
-            <input
-              value={title}
-              maxLength={200}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </label>
-
-          {/* Main Content Area based on View Mode */}
           <div className={`template-editor-container mode-${viewMode}`}>
-            {(viewMode === 'split' || viewMode === 'edit') && (
+            {viewMode !== 'preview' ? (
               <div className="template-editor-pane">
                 <textarea
                   value={content}
@@ -509,11 +446,10 @@ export function OperationsDesk({
                   rows={20}
                   maxLength={80000}
                   className="template-textarea"
-                  placeholder="Document template content..."
+                  aria-label="Document text"
                 />
               </div>
-            )}
-            {(viewMode === 'split' || viewMode === 'preview') && (
+            ) : (
               <div className="template-preview-pane">
                 <div className="preview-scroll">
                   <ResponseText text={content || '_No template content._'} />
@@ -522,35 +458,42 @@ export function OperationsDesk({
             )}
           </div>
 
-          {/* Bottom Actions Bar */}
           <div className="template-action-bar">
             <div className="template-left-actions">
               <button
                 type="button"
-                className="btn-action"
+                className="btn-quiet"
                 onClick={() => void copyMarkdown()}
                 disabled={!content}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                {copied ? 'Copied Markdown!' : 'Copy Markdown'}
+                {copied ? 'Copied' : 'Copy'}
               </button>
               <button
                 type="button"
-                className="btn-action"
+                className="btn-quiet"
                 onClick={download}
                 disabled={!content}
               >
-                <Download size={14} /> Download .md
+                <Download size={14} /> Download
+              </button>
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={resetToMaster}
+              >
+                <RefreshCw size={14} /> Start over
               </button>
             </div>
 
             <div className="template-right-actions">
               <select
+                aria-label="Client workspace"
                 value={businessId}
                 onChange={(e) => setBusinessId(e.target.value)}
                 className="template-workspace-select"
               >
-                <option value="">Save to workspace...</option>
+                <option value="">Choose a client</option>
                 {data?.businesses.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -565,7 +508,7 @@ export function OperationsDesk({
                 }
                 onClick={() => void save()}
               >
-                Save to Client Workspace
+                Save to client
               </button>
             </div>
           </div>

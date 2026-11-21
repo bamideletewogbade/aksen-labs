@@ -2,7 +2,7 @@ import { withRequestLog } from '@/lib/request-log';
 import { adminEmailAllowed } from '@/lib/admin-policy';
 import { NextResponse } from 'next/server';
 import { getChatGPTUser } from '@/app/chatgpt-auth';
-import { submitVideo, DEFAULT_VIDEO_MODEL } from '@/lib/openrouter';
+import { submitVideo, videoModel } from '@/lib/openrouter';
 import { logAgentRun } from '@/lib/agent-runs';
 import { getDb } from '@/db';
 import { auditEvents } from '@/db/schema';
@@ -54,14 +54,25 @@ async function POSTHandler(request: Request) {
 
   // Do not start a billable render if the job cannot be recovered later.
   try {
-    await getDb().select({ id: mediaRenderJobs.id }).from(mediaRenderJobs).limit(1);
+    await getDb()
+      .select({ id: mediaRenderJobs.id })
+      .from(mediaRenderJobs)
+      .limit(1);
   } catch {
-    return NextResponse.json({ error: 'Render tracking is unavailable. Apply the Media Studio migration before generating video.' }, { status: 503 });
+    return NextResponse.json(
+      {
+        error:
+          'Render tracking is unavailable. Apply the Media Studio migration before generating video.',
+      },
+      { status: 503 },
+    );
   }
 
   const startedAt = Date.now();
+  const model = videoModel();
   try {
     const job = await submitVideo({
+      model,
       prompt,
       duration,
       aspectRatio,
@@ -72,7 +83,7 @@ async function POSTHandler(request: Request) {
       id: crypto.randomUUID(),
       ownerId: user.userId,
       providerJobId: job.id,
-      model: DEFAULT_VIDEO_MODEL,
+      model,
       prompt,
       status: job.status,
       pollingUrl: job.pollingUrl,
@@ -100,7 +111,7 @@ async function POSTHandler(request: Request) {
       id: job.id,
       jobId: job.id,
       status: job.status,
-      model: DEFAULT_VIDEO_MODEL,
+      model,
     });
   } catch {
     await logAgentRun({

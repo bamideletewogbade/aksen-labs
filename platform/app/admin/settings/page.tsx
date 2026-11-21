@@ -34,7 +34,7 @@ export default async function AdminSettingsPage() {
     {
       label: 'Vercel AI Gateway',
       value: gatewayEnabled()
-        ? 'Key present, used first for chat, search and Jev'
+        ? 'Key present, carries every AI call: chat, search, Jev, images and video'
         : process.env.AI_GATEWAY_API_KEY
           ? 'Key present, switched off by AI_PROVIDER=openrouter'
           : 'No key, OpenRouter only',
@@ -42,13 +42,14 @@ export default async function AdminSettingsPage() {
       ok: gatewayEnabled(),
     },
     {
-      // Optional while the gateway carries the calls; without it a refused
-      // gateway call has nowhere to go, and image and video jobs stop.
-      label: 'OpenRouter (backup, images, video)',
-      value: process.env.OPENROUTER_API_KEY
-        ? 'Key present'
-        : gatewayEnabled()
-          ? 'No key, so no backup route and no image or video jobs'
+      // Unused while the gateway is on. It only matters if AI_PROVIDER is set
+      // to openrouter or the gateway key is removed, and for video renders
+      // started on it before the move.
+      label: 'OpenRouter (only without the gateway)',
+      value: gatewayEnabled()
+        ? 'Not used while the gateway is on'
+        : process.env.OPENROUTER_API_KEY
+          ? 'Key present'
           : 'No key',
       where: 'OPENROUTER_API_KEY, set as a Worker secret',
       ok: !!process.env.OPENROUTER_API_KEY || gatewayEnabled(),

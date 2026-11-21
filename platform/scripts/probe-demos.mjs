@@ -4,8 +4,9 @@
  *
  *   node --experimental-strip-types scripts/probe-demos.mjs [demo-id]
  *
- * Builds the same prompt as /api/admin/operations. Uses OPENROUTER_API_KEY
- * from .env, spends a few cents, stores nothing.
+ * Builds the same prompt as /api/admin/operations. Goes through Vercel AI
+ * Gateway with AI_GATEWAY_API_KEY from .env, as the app does. Spends a few
+ * cents, stores nothing.
  */
 import fs from 'node:fs';
 import {
@@ -28,7 +29,8 @@ const env = Object.fromEntries(
       ];
     }),
 );
-const KEY = process.env.OPENROUTER_API_KEY || env.OPENROUTER_API_KEY;
+const KEY = process.env.AI_GATEWAY_API_KEY || env.AI_GATEWAY_API_KEY;
+if (!KEY) throw new Error('AI_GATEWAY_API_KEY is not in .env');
 const MODEL = process.env.PROBE_MODEL || 'google/gemini-2.5-flash';
 const only = process.argv[2];
 
@@ -55,7 +57,7 @@ for (const demo of demoScenarios.filter((d) => !only || d.id === only)) {
       .join('\n');
     const started = Date.now();
     const response = await fetch(
-      'https://openrouter.ai/api/v1/chat/completions',
+      'https://ai-gateway.vercel.sh/v1/chat/completions',
       {
         method: 'POST',
         headers: {

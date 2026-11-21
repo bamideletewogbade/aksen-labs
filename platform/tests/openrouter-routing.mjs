@@ -258,17 +258,18 @@ assert.deepEqual(
   globalThis.searchCalls.at(-1).models,
   policy.GATEWAY_SCOUT_MODELS.split(','),
 );
-// A failed gateway search falls back to OpenRouter's search.
+// A failed gateway search is the caller's error. It used to retry on
+// OpenRouter, which with no balance only added a 402 and hid the real cause.
 globalThis.searchResult = { content: '', citations: [] };
-await gateway.chatComplete({
-  webSearch: true,
-  json: true,
-  gatewayModels: policy.gatewayScoutModels(),
-  messages: [],
-});
-assert.ok(urls[0].startsWith('https://openrouter.ai/'));
-assert.ok(!policy.GATEWAY_SCOUT_MODELS.includes(bodies.at(-1).model));
-assert.equal(bodies.at(-1).tools[0].type, 'openrouter:web_search');
+await assert.rejects(
+  gateway.chatComplete({
+    webSearch: true,
+    json: true,
+    gatewayModels: policy.gatewayScoutModels(),
+    messages: [],
+  }),
+);
+assert.ok(!urls.some((url) => url.startsWith('https://openrouter.ai/')));
 urls.length = 0;
 bodies.length = 0;
 await gateway.chatComplete({
@@ -278,7 +279,8 @@ await gateway.chatComplete({
 assert.ok(urls[0].startsWith('https://ai-gateway.vercel.sh/'));
 assert.equal(bodies[0].model, 'example/model');
 assert.deepEqual(bodies[0].providerOptions.gateway.models, ['second/model']);
-// A refused gateway call is retried once on OpenRouter.
+// With the gateway on, a refused call is the caller's error, tried once, even
+// with an OpenRouter key present: every call goes to the gateway.
 urls.length = 0;
 globalThis.fetch = async (url) => {
   urls.push(String(url));
@@ -291,10 +293,9 @@ globalThis.fetch = async (url) => {
     }),
   );
 };
-const rescued = await gateway.chatComplete({ messages: [] });
-assert.equal(urls.length, 2);
-assert.equal(rescued.telemetry.provider, 'openrouter');
-// Without OpenRouter, a gateway failure is the caller's error, tried once.
+await assert.rejects(gateway.chatComplete({ messages: [] }));
+assert.equal(urls.length, 1);
+assert.ok(urls[0].includes('ai-gateway'));
 delete process.env.OPENROUTER_API_KEY;
 urls.length = 0;
 await assert.rejects(gateway.chatComplete({ messages: [] }));
