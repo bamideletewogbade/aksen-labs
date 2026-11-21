@@ -27,7 +27,15 @@ Every way this business could actually make money, as a pipeline. Stages and rul
 | notjustlines website | GHS 1,500 | Total fee and balance unconfirmed | Founder report on 10 October; currency interpreted as GHS |
 | **Total reported** | **GHS 2,100** | Collections only, not recurring revenue or profit | Linked internal receipts; no invented invoice |
 
-These new engagements do not prove that the three named prospects in R-006 paid, or validate any old price hypothesis. The older mechanism counts and tests below are historical until reviewed. Seth's strongest stated interest is Susu savings, not the WhatsApp AI feature set. Education through learnwithbishop and vertical products sit under Aksen Labs alongside client services.
+## Reported client collections · 21 November 2026
+
+| Engagement | Cash received | Settlement | Evidence |
+| --- | --- | --- | --- |
+| Ope / The Frame Shop (Lagos) | ₦150,000 | Deposit, paid around 14 November 2026. Package, total fee and balance not yet recorded | Founder report, 21 November 2026 |
+
+Kept in naira and not added to the GHS total above, since no conversion was agreed. This is the first Nigerian payment and the first R-006 name to pay (see below).
+
+The 10 October engagements do not prove that the three named prospects in R-006 paid, or validate any old price hypothesis. The older mechanism counts and tests below are historical until reviewed. Seth's strongest stated interest is Susu savings, not the WhatsApp AI feature set. Education through learnwithbishop and vertical products sit under Aksen Labs alongside client services.
 
 ## Testing
 
@@ -47,6 +55,8 @@ These new engagements do not prove that the three named prospects in R-006 paid,
 **Exit criterion.** One of the three pays an invoice by **13 October 2026**. Not agrees, not signs. Pays.
 
 **Next action.** Send the TFS alignment message. It has been written since 11 September and sitting unsent, which is the cheapest blocked revenue in the business.
+
+**Update, 21 November 2026.** Ope / The Frame Shop paid a ₦150,000 deposit around 14 November, about a month after the 13 October exit date. Founder report, not provider-verified. The exit criterion is met late, by one of the three names. Next action now: confirm in writing which package the deposit covers, the balance and the handover date; log delivery hours; ask for two referrals.
 
 ---
 
