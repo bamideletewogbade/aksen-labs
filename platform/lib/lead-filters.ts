@@ -1,4 +1,5 @@
 import type { Prospect } from './prospect-evidence';
+import { leadMarket, type Market } from './prospect-market';
 
 /**
  * Filtering found leads.
@@ -35,10 +36,11 @@ export const LEAD_STATUSES = [
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const STATUS_LABEL: Record<string, string> = {
-  new: 'Not reviewed',
+  new: 'To review',
   shortlisted: 'Shortlisted',
-  promoted: 'In the pipeline',
-  dismissed: 'Dismissed',
+  promoted: 'In Enquiries',
+  // Holds both "not a fit" and leads that aged out unreviewed; the card says which.
+  dismissed: 'Set aside',
 };
 
 export const CONTACT_FILTERS = ['any', 'email', 'phone', 'none'] as const;
@@ -53,6 +55,8 @@ export const CONTACT_LABEL: Record<ContactFilter, string> = {
 
 export type LeadFilter = {
   status: 'all' | LeadStatus;
+  /** A country code, or 'all'. Leads whose country is unknown show only under 'all'. */
+  market: 'all' | Market;
   contact: ContactFilter;
   /** Minimum number of cited sources. Evidence, not opinion. */
   minSources: number;
@@ -65,6 +69,7 @@ export type LeadFilter = {
 
 export const EMPTY_FILTER: LeadFilter = {
   status: 'all',
+  market: 'all',
   contact: 'any',
   minSources: 0,
   withinDays: 0,
@@ -119,6 +124,9 @@ export function matchesFilter(
 ): boolean {
   if (filter.status !== 'all' && lead.status !== filter.status) return false;
 
+  if (filter.market !== 'all' && leadMarket(lead) !== filter.market)
+    return false;
+
   if (filter.contact === 'email' && !hasContactKind(lead, 'email'))
     return false;
   if (filter.contact === 'phone' && !hasContactKind(lead, 'phone'))
@@ -164,6 +172,16 @@ export function statusCounts(leads: StoredLead[]): Record<string, number> {
   return counts;
 }
 
+/** How many leads each country holds, for the market switch. */
+export function marketCounts(leads: StoredLead[]): Record<string, number> {
+  const counts: Record<string, number> = { all: leads.length };
+  for (const lead of leads) {
+    const market = leadMarket(lead);
+    if (market) counts[market] = (counts[market] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /** Distinct runs present in a list, newest first, for the run picker. */
 export function runsPresent(
   leads: StoredLead[],
@@ -189,6 +207,7 @@ export function runsPresent(
 export function filterIsActive(filter: LeadFilter): boolean {
   return (
     filter.status !== 'all' ||
+    filter.market !== 'all' ||
     filter.contact !== 'any' ||
     filter.minSources > 0 ||
     filter.withinDays > 0 ||

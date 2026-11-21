@@ -28,8 +28,10 @@ const compile = (file, name, strip = []) => {
   return path;
 };
 
+compile('lib/prospect-market.ts', 'prospect-market.mjs');
 compile('lib/lead-filters.ts', 'lead-filters.mjs', [
   [/from '\.\/prospect-evidence';?/, ''],
+  [/from '\.\/prospect-market'/, `from './prospect-market.mjs'`],
 ]);
 const exporterPath = compile('lib/lead-export.ts', 'lead-export.mjs', [
   [/from '\.\/lead-filters'/, `from './lead-filters.mjs'`],

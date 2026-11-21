@@ -4,7 +4,8 @@ import { chatComplete } from './openrouter';
 import { gatewayScoutModels } from './ai-routing';
 import { logBackendEvent } from './backend-events';
 import { publicUrl, validateProspects } from './prospect-evidence';
-import { dailyResearchRuns } from './scout-limits';
+import { dailyResearchRuns, unreviewedExpiryDays } from './scout-limits';
+import { marketFromText } from './prospect-market';
 
 export type ProspectStage = 'scout' | 'enrich' | 'verify' | 'save';
 export type ProspectProgress = {
@@ -62,7 +63,40 @@ export function reviewProspectQuery(
       : action === 'shortlist'
         ? 'shortlisted'
         : 'dismissed';
-  return sql`WITH changed AS (UPDATE prospect_leads SET status=${status},updated_at=now() WHERE id=${id} AND owner_id=${ownerId} AND (( ${action}='restore' AND status='dismissed') OR (${action}='shortlist' AND status='new') OR (${action}='dismiss' AND status IN ('new','shortlisted'))) RETURNING id) INSERT INTO audit_events(id,actor_id,actor_type,action,entity_type,entity_id) SELECT ${crypto.randomUUID()},${ownerId},'user',${`prospect.${action}`},'prospect',id FROM changed RETURNING entity_id`;
+  // Restoring clears the expiry mark and restarts the clock, or a lead brought
+  // back from the expired list would be moved out again on the next load.
+  return sql`WITH changed AS (UPDATE prospect_leads SET status=${status},data=data - 'expiredAt',updated_at=now() WHERE id=${id} AND owner_id=${ownerId} AND (( ${action}='restore' AND status='dismissed') OR (${action}='shortlist' AND status='new') OR (${action}='dismiss' AND status IN ('new','shortlisted'))) RETURNING id) INSERT INTO audit_events(id,actor_id,actor_type,action,entity_type,entity_id) SELECT ${crypto.randomUUID()},${ownerId},'user',${`prospect.${action}`},'prospect',id FROM changed RETURNING entity_id`;
+}
+
+/**
+ * Moves leads left unreviewed for too long out of the queue, so it holds what
+ * is current rather than everything ever found. They are set aside, not
+ * deleted: the mark on the record lets the card say why, and one click brings
+ * one back. The clock is updated_at, so a restore or a fresh enrichment
+ * starts it again.
+ */
+export function expireStaleProspectsQuery(ownerId: string) {
+  const days = unreviewedExpiryDays();
+  return sql`WITH expired AS (UPDATE prospect_leads SET status='dismissed',data=data || jsonb_build_object('expiredAt',now()),updated_at=now() WHERE owner_id=${ownerId} AND status='new' AND updated_at < now() - make_interval(days => ${days}) RETURNING id) INSERT INTO audit_events(id,actor_id,actor_type,action,entity_type,entity_id) SELECT gen_random_uuid()::text,${ownerId},'system','prospect.expired','prospect',id FROM expired RETURNING entity_id`;
+}
+
+/** What went wrong, in words the person reading the queue can act on. */
+export function prospectingFailureNote(error: unknown): string {
+  const text =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '';
+  if (/allowance/i.test(text))
+    return 'Daily search allowance reached. It resets at midnight UTC.';
+  if (/\b402\b|credit/i.test(text))
+    return 'The AI service is out of credit. Top it up, then search again.';
+  if (/\b(401|403)\b/.test(text))
+    return 'The AI service refused the key. Check the API key settings.';
+  if (/abort|timeout|timed out/i.test(text))
+    return 'The search took too long and was stopped. Try again.';
+  return 'The search stopped before it finished. Try again, or check AI activity.';
 }
 
 export async function runProspecting(
@@ -252,10 +286,23 @@ export async function runProspecting(
       { verified: leads.length },
     );
     let added = 0;
+    // The country the brief asked for, so the queue can tell markets apart
+    // without guessing from each lead's text.
+    const market = marketFromText(String(claim.rows[0].target));
     for (const lead of leads) {
       if (options.leadId) {
+        // An enrichment keeps the lead's country rather than taking the
+        // current brief's, which may be for somewhere else by now. It also
+        // keeps what a person wrote by hand on a researched list: the people
+        // to ask for, the drafted messages, and the Instagram and WhatsApp
+        // contacts the agents never return. Replacing data wholesale used to
+        // wipe those on a single "Check again".
+        const fresh = JSON.stringify(lead);
         const updated = await db.execute(
-          sql`UPDATE prospect_leads SET data=${JSON.stringify(lead)}::jsonb,updated_at=now() WHERE id=${options.leadId} AND owner_id=${ownerId} AND domain=${lead.domain} AND status IN ('new','shortlisted') RETURNING id`,
+          sql`UPDATE prospect_leads SET data=${fresh}::jsonb
+                || jsonb_build_object('contacts', (${fresh}::jsonb->'contacts') || COALESCE((SELECT jsonb_agg(c) FROM jsonb_array_elements(COALESCE(data->'contacts','[]'::jsonb)) c WHERE c->>'kind' NOT IN ('email','phone','linkedin','x')),'[]'::jsonb))
+                || jsonb_strip_nulls(jsonb_build_object('market',data->'market','people',data->'people','outreach',data->'outreach','segment',data->'segment','city',data->'city','instagram',data->'instagram','importedFrom',data->'importedFrom')),
+              updated_at=now() WHERE id=${options.leadId} AND owner_id=${ownerId} AND domain=${lead.domain} AND status IN ('new','shortlisted') RETURNING id`,
         );
         added += updated.rows.length;
       } else {
@@ -263,13 +310,13 @@ export async function runProspecting(
           // The run is recorded on the lead. Once searching happens on a schedule,
           // the first question about the queue is which run filled it, and a lead
           // that only knows its campaign cannot answer that.
-          sql`INSERT INTO prospect_leads(id,owner_id,campaign_id,run_id,company,website,domain,data) VALUES(${crypto.randomUUID()},${ownerId},${campaignId},${runId},${lead.company},${lead.website},${lead.domain},${JSON.stringify(lead)}::jsonb) ON CONFLICT(owner_id,domain) DO NOTHING RETURNING id`,
+          sql`INSERT INTO prospect_leads(id,owner_id,campaign_id,run_id,company,website,domain,data) VALUES(${crypto.randomUUID()},${ownerId},${campaignId},${runId},${lead.company},${lead.website},${lead.domain},${JSON.stringify(market ? { ...lead, market } : lead)}::jsonb) ON CONFLICT(owner_id,domain) DO NOTHING RETURNING id`,
         );
         added += saved.rows.length;
       }
     }
     const note = added
-      ? `${added} business records ${options.leadId ? 'enriched' : 'added'} for review.`
+      ? `${added} business ${added === 1 ? 'record' : 'records'} ${options.leadId ? 'enriched' : 'added'} for review.`
       : 'No new supported records. Results may be duplicates or lack usable source evidence.';
     await progress(
       'save',
@@ -287,12 +334,11 @@ export async function runProspecting(
     });
     return { skipped: false, added, note, runId };
   } catch (error) {
-    const message =
-      error instanceof Error && error.message.includes('allowance')
-        ? 'Daily research allowance reached.'
-        : 'Agent run stopped before it could complete.';
+    // Six runs in a row once failed with the same "failed or allowance reached"
+    // note while the real cause, an AI account out of credit, sat in the logs.
+    const message = prospectingFailureNote(error);
     await db.execute(
-      sql`UPDATE prospect_runs SET status='failed',note='Search failed or daily allowance reached. Check AI activity and configuration.',finished_at=now() WHERE id=${runId} AND owner_id=${ownerId}`,
+      sql`UPDATE prospect_runs SET status='failed',note=${message},finished_at=now() WHERE id=${runId} AND owner_id=${ownerId}`,
     );
     await logBackendEvent('prospecting.failed', {
       operationId: runId,
@@ -301,9 +347,7 @@ export async function runProspecting(
     await db.execute(
       sql`INSERT INTO prospect_run_events(id,run_id,owner_id,stage,status,message) SELECT ${crypto.randomUUID()},id,owner_id,${currentStage},'failed',${message} FROM prospect_runs WHERE id=${runId} AND owner_id=${ownerId}`,
     );
-    throw new Error(
-      'Search could not complete. Check configuration, daily allowance and AI activity.',
-    );
+    throw new Error(message);
   } finally {
     await db.execute(
       sql`UPDATE prospect_campaigns SET running_until=NULL,next_run_at=date_trunc('day',now())+interval '1 day' WHERE id=${campaignId} AND owner_id=${ownerId}`,

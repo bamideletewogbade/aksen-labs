@@ -7,23 +7,35 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
+const compile = (file) =>
+  'data:text/javascript;base64,' +
+  Buffer.from(
+    ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022,
+      },
+    }).outputText,
+  ).toString('base64');
+// A data: module cannot resolve a relative import, so the market rules are
+// compiled on their own and handed in by address.
 const mod = await import(
   'data:text/javascript;base64,' +
     Buffer.from(
-      ts
-        .transpileModule(fs.readFileSync('lib/lead-filters.ts', 'utf8'), {
-          compilerOptions: {
-            module: ts.ModuleKind.ESNext,
-            target: ts.ScriptTarget.ES2022,
-          },
-        })
-        .outputText.replace(/from '\.\/prospect-evidence';?/, ''),
+      Buffer.from(compile('lib/lead-filters.ts').split(',')[1], 'base64')
+        .toString()
+        .replace(/from '\.\/prospect-evidence';?/, '')
+        .replace(
+          /from '\.\/prospect-market'/,
+          `from '${compile('lib/prospect-market.ts')}'`,
+        ),
     ).toString('base64')
 );
 const {
   filterLeads,
   matchesFilter,
   statusCounts,
+  marketCounts,
   runsPresent,
   filterIsActive,
   reachable,
@@ -243,6 +255,31 @@ for (const status of ['new', 'shortlisted', 'dismissed', 'promoted']) {
     `the ${status} count disagrees with the rows the filter returns`,
   );
 }
+
+// ---- country, so moving markets does not mean wading through the old one ----
+// a names Accra, b has a +233 phone, d a +234 phone, c gives nothing away.
+assert.equal(
+  ids(filterLeads(leads, { ...EMPTY_FILTER, market: 'GH' }, now)),
+  'ab',
+);
+assert.equal(
+  ids(filterLeads(leads, { ...EMPTY_FILTER, market: 'NG' }, now)),
+  'd',
+);
+// A stored country beats anything read from the text.
+assert.equal(
+  matchesFilter(
+    { ...leads[0], data: { ...leads[0].data, market: 'NG' } },
+    { ...EMPTY_FILTER, market: 'NG' },
+    now,
+  ),
+  true,
+);
+assert.equal(filterIsActive({ ...EMPTY_FILTER, market: 'NG' }), true);
+const byMarket = marketCounts(leads);
+assert.equal(byMarket.all, 4);
+assert.equal(byMarket.GH, 2);
+assert.equal(byMarket.NG, 1);
 
 // ---- runs, newest first, ignoring leads that never recorded one ----
 const runs = runsPresent(leads);

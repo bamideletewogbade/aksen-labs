@@ -8,6 +8,7 @@ import {
   runProspecting,
   promoteProspectQuery,
   reviewProspectQuery,
+  expireStaleProspectsQuery,
   type ProspectProgress,
 } from '@/lib/prospecting';
 
@@ -33,6 +34,7 @@ function safeUrl(value: unknown): string | null {
 import {
   dailyResearchRuns,
   remainingResearchRuns,
+  unreviewedExpiryDays,
   targetMinLength,
   targetMaxLength,
 } from '@/lib/scout-limits';
@@ -94,6 +96,10 @@ async function get() {
   }
   try {
     const db = getDb();
+    // Before the read, so the queue that comes back is already the current one.
+    // Opening the page is when an old lead gets in the way; nothing else needs
+    // it moved sooner.
+    await db.execute(expireStaleProspectsQuery(user.userId));
     const [campaign, leads, runs, events, usage] = await Promise.all([
       db.execute(
         sql`SELECT id,target,enabled,next_run_at,running_until,cadence,run_hour,max_per_day,last_scheduled_at FROM prospect_campaigns WHERE owner_id=${user.userId}`,
@@ -124,6 +130,7 @@ async function get() {
           Number(usage.rows[0]?.requests || 0),
         ),
         dailyRuns: dailyResearchRuns(),
+        expiryDays: unreviewedExpiryDays(),
         targetMaxLength,
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
@@ -236,7 +243,7 @@ async function post(request: Request) {
     if (!campaign.rows.length) {
       if (body.action === 'import') {
         campaign = await db.execute(
-          sql`INSERT INTO prospect_campaigns(id,owner_id,target) VALUES(${crypto.randomUUID()},${user.userId},'Ghana B2B target accounts') RETURNING id`,
+          sql`INSERT INTO prospect_campaigns(id,owner_id,target) VALUES(${crypto.randomUUID()},${user.userId},'Imported target accounts') RETURNING id`,
         );
       } else {
         return Response.json(

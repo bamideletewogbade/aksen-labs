@@ -9,8 +9,8 @@ export default function Page() {
           <small>SALES & RESEARCH</small>
           <h1>Lead Scout</h1>
           <p>
-            Research businesses, check the evidence and choose which ones enter
-            your sales pipeline.
+            Pick a place and a kind of business, then choose who goes into
+            Enquiries.
           </p>
         </div>
       </header>

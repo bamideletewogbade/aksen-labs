@@ -97,8 +97,26 @@ const prospectingSource = compile(fs.readFileSync('lib/prospecting.ts', 'utf8'))
     "from './ai-routing'",
     `from '${uri(compile(fs.readFileSync('lib/ai-routing.ts', 'utf8')))}'`,
   )
+  .replace(
+    "from './prospect-market'",
+    `from '${uri(compile(fs.readFileSync('lib/prospect-market.ts', 'utf8')))}'`,
+  )
   .replace("from 'drizzle-orm'", `from '${uri('export const sql=()=>[]')}'`);
-const { parseProspectCandidates } = await import(uri(prospectingSource));
+const { parseProspectCandidates, prospectingFailureNote } = await import(
+  uri(prospectingSource)
+);
+// The note a failed run leaves is what the person reads next, so it has to
+// name the cause they can act on rather than "failed or allowance reached".
+assert.match(
+  prospectingFailureNote(new Error('OpenRouter chat completion failed: 402')),
+  /out of credit/,
+);
+assert.match(
+  prospectingFailureNote(new Error('Daily search allowance reached.')),
+  /allowance/,
+);
+assert.match(prospectingFailureNote(new Error('AI Gateway 403')), /key/);
+assert.match(prospectingFailureNote('weird'), /stopped before it finished/);
 assert.deepEqual(
   parseProspectCandidates(
     '{"candidates":[{"company":"Cedar","website":"https://cedar.example"},{"company":"Unsafe","website":"http://127.0.0.1"}]}',
@@ -126,7 +144,7 @@ const mods = {
     compile(fs.readFileSync('lib/bounded-json.ts', 'utf8')),
   ),
   '@/lib/prospecting': uri(
-    'export async function runProspecting(){throw new Error("not expected")};export const promoteProspectQuery=()=>[];export const reviewProspectQuery=()=>[]',
+    'export async function runProspecting(){throw new Error("not expected")};export const promoteProspectQuery=()=>[];export const reviewProspectQuery=()=>[];export const expireStaleProspectsQuery=()=>[]',
   ),
   // The real module, so the route is tested against the limits it will
   // actually enforce rather than against numbers invented for the test.

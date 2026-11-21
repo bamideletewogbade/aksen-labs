@@ -31,6 +31,16 @@ export function remainingResearchRuns(used: number): number | null {
   return Math.max(0, dailyResearchRuns() - used);
 }
 
+/**
+ * Days a found lead waits in the review queue before it is set aside. Long
+ * enough to survive a busy week, short enough that the queue is about the
+ * market being worked now. SCOUT_EXPIRY_DAYS changes it.
+ */
+export function unreviewedExpiryDays(): number {
+  const configured = Number(process.env.SCOUT_EXPIRY_DAYS?.trim());
+  return Number.isInteger(configured) && configured > 0 ? configured : 14;
+}
+
 // The brief is a prompt, and prompts are paragraphs and headings rather than a
 // sentence. 500 characters truncated a realistic one mid-thought; the column
 // is plain text with no length of its own.

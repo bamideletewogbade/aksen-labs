@@ -16,12 +16,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 580px) {
-  .admin-refresh .scout-queue-banner,
-  .admin-refresh .scout-presets-header,
-  .admin-refresh .scout-target-head,
-  .admin-refresh .scout-target-label-row {
-    flex-wrap: wrap;
-  }
   .admin-refresh .scout-preset-pill,
   .admin-refresh .scout-actions button {
     max-width: 100%;
@@ -92,87 +86,6 @@
   box-shadow: 0 0 0 3px rgba(189, 233, 151, 0.16);
   outline: none;
 }
-/* Review Queue Callout Banner */
-.admin-refresh .scout-queue-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background: #edf8e7;
-  border: 1px solid #b8e2a3;
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 20px;
-}
-.admin-refresh .scout-queue-banner-content {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.admin-refresh .scout-queue-badge {
-  background: #235c34;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 4px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-.admin-refresh .scout-queue-banner-text strong {
-  display: block;
-  font-size: 15px;
-  color: #11241a;
-  margin-bottom: 2px;
-}
-.admin-refresh .scout-queue-banner-text p {
-  margin: 0;
-  font-size: 13px;
-  color: #3b4e42;
-}
-.admin-refresh .scout-queue-banner-cta {
-  background: #235c34 !important;
-  color: #ffffff !important;
-  border: none !important;
-  font-weight: 600;
-  padding: 10px 18px !important;
-  border-radius: 8px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 140ms ease;
-}
-.admin-refresh .scout-queue-banner-cta:hover {
-  background: #174224 !important;
-}
-
-/* Jev Market Presets */
-.admin-refresh .scout-presets-box {
-  margin: 18px 0 16px;
-  padding: 14px 16px;
-  background: #ffffff;
-  border: 1px solid #e2ece0;
-  border-radius: 10px;
-}
-.admin-refresh .scout-presets-header {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.admin-refresh .scout-presets-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #1b4d2e;
-}
-.admin-refresh .scout-presets-subtitle {
-  font-size: 12px;
-  color: #56685c;
-}
-.admin-refresh .scout-presets-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .admin-refresh .scout-preset-pill {
   font-size: 12px !important;
   min-height: 32px !important;
@@ -192,64 +105,6 @@
   transform: translateY(-1px);
 }
 
-/* Sharpen with Jev */
-.admin-refresh .scout-target-label-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.admin-refresh .scout-sharpen-btn {
-  font-size: 12px !important;
-  min-height: 28px !important;
-  padding: 3px 10px !important;
-  background: #ebf5e3 !important;
-  border: 1px solid #c2e1b1 !important;
-  border-radius: 6px !important;
-  color: #1b5329 !important;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 140ms ease;
-}
-.admin-refresh .scout-sharpen-btn:hover:not(:disabled) {
-  background: #d8eed0 !important;
-  border-color: #9dcf83 !important;
-}
-
-.admin-refresh .scout-target-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-}
-.admin-refresh .scout-counter {
-  color: #56685c;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
-  font-variant-numeric: tabular-nums;
-}
-.admin-refresh .scout-counter.is-near {
-  color: #8a6414;
-}
-/* A run takes about a minute, so the wait needs something that is visibly
-   still working rather than a line of text that could equally be stuck. */
-.admin-refresh .scout-working {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 12px;
-  padding: 11px 13px;
-  border: 1px solid rgba(189, 233, 151, 0.22);
-  border-radius: 9px;
-  background: rgba(189, 233, 151, 0.05);
-  color: #11241a;
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-.admin-refresh .scout-working .aksen-spinner {
-  margin-top: 2px;
-  color: #2c6b2f;
-}
 .admin-refresh .scout-actions {
   display: flex;
   flex-wrap: wrap;
@@ -277,11 +132,6 @@
   outline: 3px solid #dcf3bd;
   outline-offset: 3px;
 }
-.admin-refresh .scout-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
 .admin-refresh .scout a {
   text-decoration: underline;
   overflow-wrap: anywhere;
@@ -289,20 +139,6 @@
 .admin-refresh .scout-small {
   font-size: 0.875rem;
   color: #2b3d32;
-}
-.admin-refresh .scout-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  border: 0;
-  padding: 0;
-  margin: 16px 0;
-}
-.admin-refresh .scout-filters label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  text-transform: capitalize;
 }
 .admin-refresh .scout-excerpt {
   font-size: 0.875rem;
@@ -313,6 +149,31 @@
   background: #ffffff;
   color: #11241a;
   padding: 12px;
+}
+/* Drafted messages are read in full and copied whole, so unlike a source
+   excerpt they never scroll inside their own box. */
+.admin-refresh .scout-draft {
+  margin: 12px 0;
+}
+.admin-refresh .scout-draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #2b3d32;
+  margin-bottom: 6px;
+}
+.admin-refresh .scout-draft-body {
+  font-size: 0.875rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: #ffffff;
+  color: #11241a;
+  border: 1px solid #dfe7e1;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 0;
 }
 .admin-refresh .scout li {
   overflow-wrap: anywhere;
@@ -329,9 +190,6 @@
   font-weight: 600;
 }
 @media (max-width: 850px) {
-  .admin-refresh .scout-grid {
-    grid-template-columns: 1fr;
-  }
   .admin-refresh .scout-panel {
     padding: 18px;
   }
@@ -381,28 +239,6 @@
   background: #ffffff;
   color: #11241a;
 }
-.admin-refresh .scout-agent-board {
-  overflow: hidden;
-  border: 1px solid #d5e2d0;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #f7faf4, #ffffff);
-  color: #11241a;
-}
-.admin-refresh .scout-agent-head {
-  min-height: 82px;
-  padding: 18px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  border-bottom: 1px solid #d5e2d0;
-}
-.admin-refresh .scout-agent-head h2 {
-  margin: 5px 0 0;
-  color: #2c6b2f;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-}
 .admin-refresh .scout-eyebrow {
   color: #2c6b2f;
   font:
@@ -424,166 +260,10 @@
   background: #fbfcfa;
   animation: scout-pulse 1.8s ease-in-out infinite;
 }
-.admin-refresh .scout-agent-flow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.admin-refresh .scout-agent-flow li {
-  position: relative;
-  min-width: 0;
-  min-height: 176px;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  border-right: 1px solid #d5e2d0;
-}
-.admin-refresh .scout-agent-flow li:last-child {
-  border-right: 0;
-}
-.admin-refresh .scout-agent-number {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #d5e0cf;
-  border-radius: 50%;
-  color: #2b3d32;
-  font-size: 0.75rem;
-}
-.admin-refresh .scout-agent-flow strong {
-  color: #11241a;
-  font-size: 0.9rem;
-}
-.admin-refresh .scout-agent-flow p {
-  margin: 6px 0 0;
-  color: #2b3d32;
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-.admin-refresh .scout-agent-state {
-  margin-top: auto;
-  color: #56685c;
-  font:
-    0.68rem/1.4 var(--font-geist-mono),
-    monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.admin-refresh .scout-agent-flow li.is-active {
-  background: #ffffff;
-}
-.admin-refresh .scout-agent-flow li.is-active .scout-agent-number {
-  color: #1d5b3c;
-  border-color: #9dcf83;
-  background: #dcf3bd;
-}
-.admin-refresh .scout-agent-flow li.is-active .scout-agent-state {
-  color: #2c6b2f;
-}
-.admin-refresh .scout-agent-flow li.is-completed .scout-agent-number {
-  color: #2c6b2f;
-  border-color: #e8efe3;
-  background: #fbfcfa;
-}
-.admin-refresh .scout-agent-flow li.is-completed .scout-agent-state {
-  color: #2c6b2f;
-}
-.admin-refresh .scout-agent-flow li.is-failed .scout-agent-number {
-  color: #a8372a;
-  border-color: #e8efe3;
-  background: #fbe0d9;
-}
-.admin-refresh .scout-agent-flow li.is-failed .scout-agent-state {
-  color: #a8372a;
-}
-.admin-refresh .scout-agent-note {
-  margin: 0;
-  padding: 13px 22px;
-  border-top: 1px solid #d5e2d0;
-  color: #56685c;
-  font-size: 0.78rem;
-}
-.admin-refresh .scout-run-events {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 20px;
-  padding: 0;
-  list-style: none;
-}
-.admin-refresh .scout-run-events li {
-  display: grid;
-  grid-template-columns: 72px 82px minmax(0, 1fr);
-  gap: 10px;
-  align-items: baseline;
-  margin: 0;
-  padding: 9px 12px;
-  border-left: 2px solid #d5e0cf;
-  background: #ffffff;
-}
-.admin-refresh .scout-run-events :is(span, b) {
-  color: #2b3d32;
-  font:
-    0.7rem/1.4 var(--font-geist-mono),
-    monospace;
-  text-transform: uppercase;
-}
-.admin-refresh .scout-run-events p {
-  margin: 0;
-  color: #2b3d32;
-  font-size: 0.8rem;
-}
 @keyframes scout-pulse {
   50% {
     box-shadow: 0 0 0 5px rgb(189 233 151 / 8%);
   }
-}
-@media (max-width: 1050px) {
-  .admin-refresh .scout-agent-flow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .admin-refresh .scout-agent-flow li:nth-child(2) {
-    border-right: 0;
-  }
-  .admin-refresh .scout-agent-flow li:nth-child(-n + 2) {
-    border-bottom: 1px solid #d5e2d0;
-  }
-}
-@media (max-width: 580px) {
-  .admin-refresh .scout-agent-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .admin-refresh .scout-agent-flow {
-    grid-template-columns: 1fr;
-  }
-  .admin-refresh .scout-agent-flow li {
-    min-height: 0;
-    border-right: 0;
-    border-bottom: 1px solid #d5e2d0;
-  }
-  .admin-refresh .scout-run-events li {
-    grid-template-columns: 1fr auto;
-  }
-  .admin-refresh .scout-run-events p {
-    grid-column: 1 / -1;
-  }
-}
-.admin-refresh .scout-filters label {
-  min-height: 44px;
-  border: 1px solid #d5e0cf;
-  border-radius: 8px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-.admin-refresh .scout-filters label:has(:checked) {
-  background: #fbfcfa;
-  border-color: #9dcf83;
-  color: #2c6b2f;
 }
 .admin-refresh .scout button {
   transition:
@@ -1192,4 +872,328 @@
 .prospect-outreach button {
   min-height: 44px;
   white-space: normal;
+}
+
+/* ---- one screen: find, then review ---- */
+/* Four tabs became one page in the order the work happens: say where and what,
+   search, then review what came back. Import and the schedule are used rarely,
+   so they fold away at the bottom instead of sitting beside the daily job. */
+.admin-refresh .scout-find,
+.admin-refresh .scout-more {
+  padding: 22px 24px;
+  border: 1px solid #dde7d8;
+  border-radius: 14px;
+  background: #ffffff;
+  min-width: 0;
+}
+.admin-refresh .scout :is(.scout-find, .scout-queue) > h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+.admin-refresh .scout-find-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+.admin-refresh .scout-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-refresh .scout-field > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #46584d;
+}
+.admin-refresh .scout-field :is(select, input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d5e0cf;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #11241a;
+  font: inherit;
+}
+.admin-refresh .scout-find-row .scout-primary {
+  white-space: nowrap;
+}
+.admin-refresh .scout-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.admin-refresh .scout .scout-kinds button {
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border-color: #dde8d6;
+  background: #f6f9f3;
+  color: #2b4a35;
+  font-size: 12.5px;
+}
+.admin-refresh .scout .scout-kinds button[aria-pressed='true'] {
+  background: #e2f2d9;
+  border-color: #9dcf83;
+  color: #1d5b3c;
+  font-weight: 600;
+}
+.admin-refresh .scout-find .scout-search-status {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #46584d;
+  font-size: 13px;
+}
+.admin-refresh .scout-find .scout-search-status.is-failed {
+  color: #9b401d;
+}
+.admin-refresh .scout-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-refresh .scout .scout-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f4f7f1;
+  color: #7a8a7f;
+  font-size: 12.5px;
+}
+.admin-refresh .scout .scout-steps li.is-active {
+  background: #dcf3bd;
+  color: #1d5b3c;
+  font-weight: 600;
+}
+.admin-refresh .scout .scout-steps li.is-completed {
+  color: #2c6b2f;
+}
+.admin-refresh .scout .scout-steps li.is-failed {
+  background: #fbeee9;
+  color: #a8372a;
+}
+.admin-refresh .scout-brief {
+  margin-top: 16px;
+}
+.admin-refresh .scout-brief summary {
+  font-size: 13px;
+  color: #2c6b2f;
+}
+.admin-refresh .scout-brief summary span {
+  font-weight: 400;
+  color: #8a6414;
+}
+.admin-refresh .scout-queue {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.admin-refresh .scout-queue > .scout-small {
+  margin: 0 0 12px;
+  color: #56685c;
+}
+.admin-refresh .lead-search .scout-query {
+  max-width: none;
+  margin: 0;
+}
+.admin-refresh .scout fieldset.lead-market {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #d5e0cf;
+  border-radius: 10px;
+  background: #f6f9f4;
+}
+.admin-refresh .scout .lead-market button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #46584d;
+  font-size: 13px;
+}
+.admin-refresh .scout .lead-market button span {
+  color: #7a8a7f;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-refresh .scout .lead-market button[aria-pressed='true'] {
+  background: #ffffff;
+  color: #14402b;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(16 34 25 / 0.12);
+}
+.admin-refresh .scout-empty {
+  margin: 8px 0 0;
+  padding: 28px;
+  border: 1px dashed #d5e0cf;
+  border-radius: 12px;
+  color: #46584d;
+  text-align: center;
+}
+.admin-refresh .scout-leads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+.admin-refresh .scout-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #dde7d8;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.admin-refresh .scout-lead[data-status='dismissed'] {
+  background: #fafbf9;
+}
+.admin-refresh .scout-lead-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-refresh .scout-lead h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.admin-refresh .scout-lead-market {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef3e9;
+  color: #365740;
+  font-size: 11px;
+  font-weight: 650;
+}
+.admin-refresh .scout .scout-lead-site {
+  justify-self: start;
+  font-size: 13px;
+}
+.admin-refresh .scout-lead > p {
+  margin: 0;
+  color: #2b3d32;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.admin-refresh .scout-lead-fit b {
+  color: #1b4d2e;
+  font-weight: 600;
+}
+.admin-refresh .scout-lead-contacts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-refresh .scout .scout-lead-contacts li {
+  margin: 0;
+  font-size: 13px;
+}
+.admin-refresh .scout-lead-contacts span {
+  display: inline-block;
+  min-width: 64px;
+  color: #6a7c70;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.admin-refresh .scout-lead-contacts a {
+  font-size: 12px;
+}
+.admin-refresh .scout-lead-sources summary {
+  font-size: 13px;
+  color: #2c6b2f;
+}
+.admin-refresh .scout-lead-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #eef3ea;
+}
+.admin-refresh .scout-lead-foot .scout-small {
+  color: #6a7c70;
+  font-size: 12.5px;
+}
+.admin-refresh .scout-lead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin-refresh .scout .scout-lead-actions button {
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.admin-refresh .scout-more summary {
+  font-size: 14px;
+}
+.admin-refresh .scout-more[open] summary {
+  margin-bottom: 14px;
+}
+.admin-refresh .scout-more h3 {
+  margin: 20px 0 6px;
+  font-size: 15px;
+}
+.admin-refresh .scout-runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-refresh .scout .scout-runs li {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-left: 3px solid #d5e0cf;
+}
+.admin-refresh .scout .scout-runs li.is-failed {
+  border-left-color: #c4643a;
+}
+.admin-refresh .scout-runs b {
+  color: #46584d;
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-refresh .scout-runs span {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .admin-refresh .scout-find-row {
+    grid-template-columns: 1fr;
+  }
+  .admin-refresh .scout-find,
+  .admin-refresh .scout-more {
+    padding: 18px;
+  }
 }

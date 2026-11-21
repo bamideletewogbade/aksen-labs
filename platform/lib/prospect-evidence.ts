@@ -1,9 +1,43 @@
 export type Citation = { url: string; title: string; content: string };
 export type PublicContact = {
-  kind: 'email' | 'phone' | 'linkedin' | 'x';
+  /**
+   * The agents only ever return the first four. The rest arrive from lists the
+   * founder researched by hand (scripts/import-outreach-list.mjs), because most
+   * of the shops worth messaging sell from an Instagram page, not a website.
+   */
+  kind:
+    | 'email'
+    | 'phone'
+    | 'linkedin'
+    | 'x'
+    | 'whatsapp'
+    | 'instagram'
+    | 'facebook'
+    | 'tiktok';
   value: string;
   source: string;
   excerpt: string;
+};
+/** Someone to ask for by name, as a public source states it. */
+export type ProspectPerson = {
+  name: string;
+  role: string;
+  source: string;
+  /** False when the role is inferred and needs checking before it is used. */
+  confirmed: boolean;
+};
+/**
+ * Messages drafted for a person to send by hand. Nothing in the system sends
+ * them: an Instagram DM or a WhatsApp message goes out from the founder's own
+ * phone, which is also where the reply arrives.
+ */
+export type ProspectOutreach = {
+  channel: string;
+  opener: string;
+  followUp: string;
+  close: string;
+  /** Why not to send yet, when there is a reason. */
+  hold: string;
 };
 export type Prospect = {
   company: string;
@@ -14,6 +48,15 @@ export type Prospect = {
   contacts: PublicContact[];
   sources: Citation[];
   checkedAt: string;
+  /** Country code from lib/prospect-market, stamped when the lead is saved. */
+  market?: string;
+  /** Set when an unreviewed lead was moved out of the queue for age. */
+  expiredAt?: string;
+  /** From a hand-researched list; agent-found leads have none of these. */
+  people?: ProspectPerson[];
+  outreach?: ProspectOutreach;
+  segment?: string;
+  city?: string;
 };
 export function publicUrl(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 1500) return null;

@@ -5,7 +5,6 @@ import { SkeletonRows, Spinner } from '@/components/ui/activity';
 import { LeadFilterBar } from '@/components/lead-filter-bar';
 import { LeadSchedule } from '@/components/lead-schedule';
 import { LeadImporter } from '@/components/lead-importer';
-import { AdminTabs } from '@/components/admin-tabs';
 import { ProspectOutreach } from '@/components/prospect-outreach';
 import {
   EMPTY_FILTER,
@@ -13,7 +12,18 @@ import {
   type LeadFilter,
   type StoredLead,
 } from '@/lib/lead-filters';
+import {
+  BUSINESS_KINDS,
+  DEFAULT_PLACE,
+  MARKETS,
+  PLACES,
+  buildBrief,
+  leadMarket,
+  marketOfPlace,
+  parseBrief,
+} from '@/lib/prospect-market';
 import type { Cadence } from '@/lib/automation-schedule';
+import type { ProspectOutreach as OutreachDraftSet } from '@/lib/prospect-evidence';
 // The stored shape is defined beside the filter rules rather than here, so a
 // column the filter reads can never go missing from the type the list uses.
 type Lead = StoredLead;
@@ -52,115 +62,9 @@ type Data = {
   /** null when the workspace is uncapped, which is not the same as none left. */
   remainingRuns: number | null;
   dailyRuns: number;
+  expiryDays: number;
   targetMaxLength: number;
 };
-const researchAgents = [
-  {
-    stage: 'scout',
-    name: 'Scout',
-    job: 'Finds matching businesses and official websites.',
-  },
-  {
-    stage: 'enrich',
-    name: 'Enricher',
-    job: 'Collects public business facts and contact details.',
-  },
-  {
-    stage: 'verify',
-    name: 'Evidence gate',
-    job: 'Rejects claims and contacts unsupported by sources.',
-  },
-  {
-    stage: 'save',
-    name: 'CRM agent',
-    job: 'Deduplicates and saves records for your review.',
-  },
-] as const;
-
-export const JEV_MARKET_PRESETS = [
-  {
-    id: 'tema-logistics',
-    label: '🚢 Tema Port Logistics & Clearing',
-    description: 'Customs clearance, freight forwarders, bonded warehouses',
-    target: `## Objective\nFind active freight forwarders, customs clearance agents, and logistics providers based in or operating around Tema, Ghana.\n\n## Target Profiles\n- Customs clearing agencies, freight forwarders, and bonded warehouse operators\n- Operating around Tema Port and the Industrial Area\n- Key decision-makers: Managing Director, Operations Manager, Head of Clearance\n\n## Good Fit Signals\n- Active company website or verifiable Ghana business directory listing\n- Handles high-volume documentation, cargo tracking, or shipping manifests\n- 5–50 employees with local phone or email contact\n\n## Avoid\n- Informal individual runner clearing agents without registered company office\n- Multinational shipping lines with locked global IT infrastructure`,
-  },
-  {
-    id: 'tema-wholesalers',
-    label: '📦 Tema Industrial & FMCG Wholesalers',
-    description: 'Bulk distributors, building suppliers, industrial packaging',
-    target: `## Objective\nFind B2B distributors, building material suppliers, and FMCG wholesalers located in the Tema Industrial Area, Ghana.\n\n## Target Profiles\n- Wholesalers supplying commercial contractors, manufacturing plants, or retail chains\n- Key decision-makers: Managing Director, Commercial Director, Head of Supply Chain\n\n## Good Fit Signals\n- Heavy volume of repeat orders and proforma invoicing\n- Operating physical warehouse/depot facilities in Tema\n- Verifiable digital footprint or local business directory presence\n\n## Avoid\n- Micro retail stalls, container kiosks, or individual street retailers`,
-  },
-  {
-    id: 'ghana-clinics',
-    label: '🏥 Private Diagnostics & Clinics',
-    description:
-      'Specialist medical clinics, diagnostic labs, dental practices',
-    target: `## Objective\nIdentify established private medical clinics, diagnostic imaging centers, and specialist practices in Accra and Tema, Ghana.\n\n## Target Profiles\n- Multi-specialist clinics, dental clinics, diagnostic imaging and pathology labs\n- Key decision-makers: Medical Director, Practice Manager, Chief Administrator\n\n## Good Fit Signals\n- Private healthcare facilities serving corporate and middle/high-income patients\n- Inbound patient booking via phone/WhatsApp that could benefit from automated scheduling and intake\n- Active physical address in Tema or Accra with contact telephone\n\n## Avoid\n- Public government polyclinics and community health posts (CHPS)\n- Single-practitioner informal herbal medicine shops`,
-  },
-  {
-    id: 'custom-furniture',
-    label: '🪑 High-End Custom Furniture & Joinery',
-    description: 'Custom joinery, architectural fixtures, commercial fit-outs',
-    target: `## Objective\nFind premium custom furniture makers, joinery workshops, and architectural woodcrafters in Ghana.\n\n## Target Profiles\n- Custom residential and commercial furniture makers, office fit-out contractors\n- Key decision-makers: Managing Director, Creative Director, Head of Production\n\n## Good Fit Signals\n- High-ticket projects ($1,500–$25,000+ per order)\n- Needs structured client project scoping, milestone invoicing, and digital client review\n- Established showroom, factory, or commercial workshop\n\n## Avoid\n- Roadside informal carpenters without digital presence or corporate registration`,
-  },
-  {
-    id: 'commercial-real-estate',
-    label: '🏢 Real Estate & Property Developers',
-    description: 'Commercial developers, gated estates, facility managers',
-    target: `## Objective\nFind commercial property developers, estate management companies, and corporate real estate firms in Accra and Tema, Ghana.\n\n## Target Profiles\n- Property development firms, gated community developers, facility management agencies\n- Key decision-makers: Managing Partner, Development Director, Head of Sales\n\n## Good Fit Signals\n- Actively selling or leasing commercial spaces, apartments, or industrial warehouses\n- Needs inbound enquiry qualification, client intake, and automated lease agreements\n- Active website or project showcase listings\n\n## Avoid\n- Freelance individual property brokers or unregulated agents`,
-  },
-];
-
-export function sharpenQueryWithJev(raw: string): string {
-  const text = raw.trim().toLowerCase();
-
-  let location = 'Ghana (Tema / Greater Accra)';
-  if (text.includes('tema')) location = 'Tema, Ghana';
-  else if (text.includes('accra')) location = 'Accra, Ghana';
-  else if (text.includes('kumasi')) location = 'Kumasi, Ghana';
-  else if (text.includes('takoradi')) location = 'Takoradi, Ghana';
-
-  if (
-    /logistics|freight|clearing|port|cargo|shipping|forwarding|harbour/.test(
-      text,
-    )
-  ) {
-    return `## Objective\nFind active freight forwarders, customs clearance agents, and logistics providers based in or operating around ${location}.\n\n## Target Profiles\n- Customs clearing agencies, freight forwarders, and bonded warehouse operators\n- Operating around port terminals and industrial hubs\n- Key decision-makers: Managing Director, Operations Manager, Head of Clearance\n\n## Good Fit Signals\n- Heavy documentation workflows needing client portal or workflow automation\n- Active operations, verified office in ${location}\n- 5–50 employees with local phone or email contact\n\n## Avoid\n- Individual motorcycle dispatch or informal courier runners\n- Multinationals with locked global procurement (e.g. Maersk global)`;
-  }
-
-  if (
-    /furniture|wood|interior|decor|joinery|fitout|kitchen|cabinet/.test(text)
-  ) {
-    return `## Objective\nIdentify established custom furniture workshops, joineries, and interior decor specialists in ${location}.\n\n## Target Profiles\n- Residential/commercial furniture makers, custom joineries, architectural woodcrafters\n- Key decision-makers: Managing Director, Creative Director, Workshop Head\n\n## Good Fit Signals\n- High-ticket custom projects ($1,500–$25,000+ per order)\n- Manual quotation, milestone billing, and customer sign-off needs\n- Active commercial workshop or showroom\n\n## Avoid\n- Informal roadside workshops with no online presence or verifiable registration`;
-  }
-
-  if (
-    /clinic|hospital|doctor|health|dental|medical|diagnost|pharma|patient/.test(
-      text,
-    )
-  ) {
-    return `## Objective\nFind established private clinics, diagnostic centers, and specialist medical practices in ${location}.\n\n## Target Profiles\n- Multi-specialist clinics, dental clinics, imaging/lab centers, private surgical suites\n- Key decision-makers: Medical Director, Practice Manager, Chief Operations Officer\n\n## Good Fit Signals\n- Manual patient booking and WhatsApp enquiry volume needing automated intake\n- Established private facility with 5+ staff\n- Active telephone and physical address\n\n## Avoid\n- Public government health posts or CHPS compounds\n- Unregistered single-practitioner herbal shops`;
-  }
-
-  if (
-    /wholesale|distribut|fmcg|supplier|bulk|warehouse|industrial|factory|manufactur/.test(
-      text,
-    )
-  ) {
-    return `## Objective\nIdentify established B2B wholesalers, industrial suppliers, and FMCG distributors operating in ${location}.\n\n## Target Profiles\n- Commercial distributors supplying retailers, contractors, or factories\n- Key decision-makers: Managing Director, Commercial Director, Head of Supply Chain\n\n## Good Fit Signals\n- High-ticket repeat wholesale orders, manual proforma invoicing\n- Physical depot/warehouse facility\n- Verifiable business registration or directory listing\n\n## Avoid\n- Retail corner stores or small market kiosks`;
-  }
-
-  if (
-    /real estate|property|developer|apartment|housing|estate|broker|lease|land/.test(
-      text,
-    )
-  ) {
-    return `## Objective\nFind commercial property developers, serviced apartment operators, and facility management firms in ${location}.\n\n## Target Profiles\n- Real estate developers, gated community managers, commercial property agents\n- Key decision-makers: Managing Partner, Development Director, Head of Leasing\n\n## Good Fit Signals\n- Active pipeline of commercial or residential units for sale or lease\n- Inbound enquiry volume needing lead qualification and lease document generation\n- Active website or official listings\n\n## Avoid\n- Freelance individual property brokers without registered company offices`;
-  }
-
-  return `## Objective\nFind established B2B service providers, logistics operators, commercial distributors, and professional businesses operating in ${location}.\n\n## Target Profiles\n- Independent B2B companies (logistics, wholesale supply, specialized contracting, commercial services)\n- Decision-makers: Managing Director, General Manager, Head of Operations\n- Annual turnover roughly $150k–$3M equivalent\n\n## Good Fit Signals\n- Active commercial operations with verifiable business website or official directory listing\n- Receptive to operational AI automation, digital invoicing, or client portal systems\n- Public telephone or verified corporate email\n\n## Avoid\n- Informal micro-retail stalls, street traders, or roadside kiosks\n- Government monopolies or global multinationals with overseas procurement headquarters`;
-}
-
 type Readiness = {
   database: boolean;
   missingTables: string[];
@@ -169,18 +73,37 @@ type Readiness = {
   adminAllowlist: boolean;
   notes: string[];
 };
+
+// The four agents, as one line of steps shown while a search runs. They were a
+// board of cards on screen all day for a job that takes a minute.
+const STEPS = [
+  { stage: 'scout', label: 'Finding businesses' },
+  { stage: 'enrich', label: 'Reading their sites' },
+  { stage: 'verify', label: 'Checking sources' },
+  { stage: 'save', label: 'Saving' },
+] as const;
+
+const DAY = 86_400_000;
+
+function shortDate(value?: string | null) {
+  if (!value || Number.isNaN(Date.parse(value))) return '';
+  return new Date(value).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
 export function LeadScout() {
   const [data, setData] = useState<Data | null>(null);
   const [ready, setReady] = useState<Readiness | null>(null);
-  const [target, setTarget] = useState(
-    'Furniture and custom-order businesses in Ghana with a public company website.',
-  );
+  // The brief is written from these two answers. It can still be edited by
+  // hand under "Fine-tune", and that text is what the search uses.
+  const [kind, setKind] = useState('');
+  const [place, setPlace] = useState(DEFAULT_PLACE);
+  const [target, setTarget] = useState(() => buildBrief('', DEFAULT_PLACE));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  // One object rather than a field per facet, so the bar and filterLeads can
-  // never end up applying different rules to the same list. Opens on the
-  // unreviewed leads, which is the only view with work waiting in it.
   const [filter, setFilter] = useState<LeadFilter>({
     ...EMPTY_FILTER,
     status: 'new',
@@ -191,19 +114,9 @@ export function LeadScout() {
   const [liveEvents, setLiveEvents] = useState<RunEvent[]>([]);
   const dirty = useRef(false);
   const locked = useRef(false);
-  const targetBox = useRef<HTMLTextAreaElement>(null);
-  // Falls back until the first load answers; the server remains the authority.
+  const marketChosen = useRef(false);
   const maxTarget = data?.targetMaxLength ?? 8000;
-  // Grow to fit the brief instead of scrolling a small window, capped so a
-  // long prompt cannot push the search buttons off the screen.
-  useEffect(() => {
-    const box = targetBox.current;
-    if (!box) return;
-    box.style.height = 'auto';
-    box.style.height = `${Math.min(box.scrollHeight + 2, 520)}px`;
-  }, [target]);
   const visible = filterLeads(data?.leads || [], filter);
-  const [tab, setTab] = useState('search');
   const unsaved = target.trim() !== data?.campaign?.target;
   const validTarget = target.trim().length >= 10;
   const running =
@@ -215,28 +128,29 @@ export function LeadScout() {
     data?.remainingRuns === 0 ||
     running;
   const canDiscover = !busy && !loading && validTarget && !researchBlocked;
+  const latestRun = data?.runs[0];
+  const searching =
+    busy && ['discover', 'enrich'].some((v) => pending.startsWith(v));
 
-  const reason = loading
-    ? 'Loading your saved search…'
+  // One line under the button that says what will happen, or why it will not.
+  const status = loading
+    ? 'Loading your last search…'
     : !data
-      ? 'Refresh to load your saved search.'
+      ? 'Refresh the page to load your search.'
       : !data.aiConfigured
-        ? 'The AI connection needs configuration.'
+        ? 'The AI connection needs setting up before you can search.'
         : data.campaign && !data.campaign.enabled
-          ? 'Searches are paused. Resume to discover or enrich leads.'
+          ? 'Searching is paused. Resume it under Search on a schedule.'
           : data.remainingRuns === 0
-            ? 'Daily research allowance used. It resets at midnight UTC.'
+            ? 'Today’s searches are used up. They reset at midnight UTC.'
             : running
-              ? 'A search is already running. Refresh to check its progress.'
-              : unsaved
-                ? 'Target updated. Click "Save & Find" to search with these criteria.'
-                : 'Ready to discover businesses.';
-  const latestRunId = data?.runs[0]?.id;
-  const shownEvents = liveEvents.length
-    ? liveEvents
-    : (data?.events || [])
-        .filter((event) => event.run_id === latestRunId)
-        .reverse();
+              ? 'A search is already running. It takes about a minute.'
+              : latestRun?.status === 'failed'
+                ? `Last search failed: ${latestRun.note}`
+                : latestRun
+                  ? `Last search ${shortDate(latestRun.created_at)}: ${latestRun.note}`
+                  : 'Each search looks for up to five businesses.';
+
   const load = useCallback(async () => {
     const [response, health] = await Promise.all([
       fetch('/api/admin/prospects', { signal: AbortSignal.timeout(30000) }),
@@ -249,7 +163,20 @@ export function LeadScout() {
       throw new Error(payload.error || 'Lead Scout unavailable.');
     setData(payload);
     setCheckedAt(Date.now());
-    if (payload.campaign && !dirty.current) setTarget(payload.campaign.target);
+    if (payload.campaign && !dirty.current) {
+      const saved = payload.campaign.target;
+      const answers = parseBrief(saved);
+      setTarget(saved);
+      setKind(answers.kind);
+      if (answers.place) setPlace(answers.place);
+      // The queue opens on the country of the last search, once. After that
+      // the switch is the user's.
+      const market = marketOfPlace(answers.place || saved);
+      if (!marketChosen.current && market) {
+        marketChosen.current = true;
+        setFilter((current) => ({ ...current, market }));
+      }
+    }
     if (health?.ok) setReady((await health.json()) as Readiness);
   }, []);
   useEffect(() => {
@@ -258,6 +185,20 @@ export function LeadScout() {
       .catch((e) => setError(e instanceof Error ? e.message : 'Load failed.'))
       .finally(() => setLoading(false));
   }, [load]);
+
+  function answer(next: { kind?: string; place?: string }) {
+    const k = next.kind ?? kind;
+    const p = next.place ?? place;
+    dirty.current = true;
+    setKind(k);
+    setPlace(p);
+    setTarget(buildBrief(k, p));
+    // Searching Lagos should show the Lagos queue, not the last country.
+    if (next.place) {
+      const market = marketOfPlace(p);
+      if (market) setFilter((current) => ({ ...current, market }));
+    }
+  }
 
   async function act(
     action: string,
@@ -272,11 +213,6 @@ export function LeadScout() {
     setMessage('');
     if (action === 'discover' || action === 'enrich') setLiveEvents([]);
     try {
-      if (action === 'refresh') {
-        await load();
-        setMessage('Queue refreshed.');
-        return true;
-      }
       const response = await fetch('/api/admin/prospects', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -289,7 +225,7 @@ export function LeadScout() {
           ?.includes('application/x-ndjson') &&
         response.body
       ) {
-        if (!response.ok) throw new Error('The research run could not start.');
+        if (!response.ok) throw new Error('The search could not start.');
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
@@ -311,13 +247,16 @@ export function LeadScout() {
             if (event.type === 'progress')
               setLiveEvents((current) => [...current, event]);
             if (event.type === 'complete')
-              finalNote = event.note || 'Research complete.';
+              finalNote = event.note || 'Search complete.';
             if (event.type === 'error')
-              throw new Error(event.error || 'The research run stopped.');
+              throw new Error(event.error || 'The search stopped.');
           }
           if (done) break;
         }
-        setMessage(finalNote || 'Research complete.');
+        setMessage(finalNote || 'Search complete.');
+        // New finds land in To review, which is where the eye should go next.
+        if (action === 'discover')
+          setFilter((current) => ({ ...current, status: 'new' }));
         await load();
         return true;
       }
@@ -335,7 +274,7 @@ export function LeadScout() {
       setMessage(result.note || 'Done.');
       await load().catch(() =>
         setError(
-          'The action succeeded, but the queue could not refresh. Use Refresh before repeating it.',
+          'That worked, but the list could not refresh. Reload the page before repeating it.',
         ),
       );
       return true;
@@ -344,7 +283,7 @@ export function LeadScout() {
         await load().catch(() => undefined);
       setError(
         e instanceof Error && e.name === 'TimeoutError'
-          ? 'The request timed out. Refresh before retrying; the run may still finish.'
+          ? 'The request timed out. Reload before retrying; the search may still finish.'
           : e instanceof Error
             ? e.message
             : 'Action failed.',
@@ -358,10 +297,10 @@ export function LeadScout() {
     }
   }
 
-  async function saveAndDiscover() {
+  async function search() {
     if (locked.current || busy || loading) return;
     if (!validTarget) {
-      setError('Describe a target market in at least 10 characters.');
+      setError('Say what kind of business to look for.');
       return;
     }
     if (unsaved || !data?.campaign) {
@@ -371,582 +310,490 @@ export function LeadScout() {
     await act('discover');
   }
 
-  const newLeads = (data?.leads || []).filter(
-    (lead) => lead.status === 'new',
-  ).length;
+  const placeOptions = PLACES.some((option) => option.place === place)
+    ? PLACES
+    : [{ place, market: null }, ...PLACES];
+  const custom = target.trim() !== buildBrief(kind, place).trim();
+
   return (
     <div className="scout">
-      {/* Four jobs on one screen became a two-thousand pixel scroll: search,
-          review, schedule and history. Tabs keep each one a screen high, and
-          every panel stays mounted, so a half-written brief survives a look
-          at the queue. */}
-      {data?.runs[0]?.status === 'failed' && (
-        <div className="admin-info-note">
-          <strong>The latest research run failed.</strong>
-          <p>
-            {data.runs[0].note} Review{' '}
-            <a href="#schedule" onClick={() => setTab('schedule')}>
-              Automation & history
-            </a>{' '}
-            and <Link href="/admin/agents">AI usage</Link> before starting
-            another run.
-          </p>
+      <section className="scout-find" aria-labelledby="scout-find-title">
+        <h2 id="scout-find-title">Find businesses to talk to</h2>
+        <div className="scout-find-row">
+          <label className="scout-field scout-field-place">
+            <span>Where</span>
+            <select
+              value={place}
+              disabled={busy || loading}
+              onChange={(e) => answer({ place: e.target.value })}
+            >
+              {placeOptions.map((option) => (
+                <option key={option.place} value={option.place}>
+                  {option.place === 'Nigeria' || option.place === 'Ghana'
+                    ? `Anywhere in ${option.place}`
+                    : option.place}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="scout-field scout-field-kind">
+            <span>What kind of business</span>
+            <input
+              value={kind}
+              maxLength={200}
+              disabled={busy || loading}
+              placeholder="e.g. Furniture and interior makers"
+              onChange={(e) => answer({ kind: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && canDiscover) void search();
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className="scout-primary"
+            disabled={!canDiscover}
+            aria-describedby="scout-search-status"
+            onClick={() => void search()}
+          >
+            {pending === 'discover' ? 'Searching…' : 'Find 5 businesses'}
+          </button>
         </div>
-      )}
-      <AdminTabs
-        label="Lead Scout"
-        active={tab}
-        onChange={setTab}
-        tabs={[
-          {
-            id: 'search',
-            label: 'Search',
-            panel: (
-              <>
-                {newLeads > 0 && (
-                  <div className="scout-queue-banner">
-                    <div className="scout-queue-banner-content">
-                      <span className="scout-queue-badge">
-                        {newLeads} UNREVIEWED
-                      </span>
-                      <div className="scout-queue-banner-text">
-                        <strong>
-                          {newLeads} researched{' '}
-                          {newLeads === 1 ? 'business is' : 'businesses are'}{' '}
-                          waiting in your review queue.
-                        </strong>
-                        <p>
-                          Review company evidence and shortlist strong fits
-                          before spending more research runs.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="scout-queue-banner-cta"
-                      onClick={() => setTab('queue')}
-                    >
-                      Review {newLeads} {newLeads === 1 ? 'Lead' : 'Leads'}{' '}
-                      &rarr;
-                    </button>
-                  </div>
-                )}
+        <div className="scout-kinds" aria-label="Suggestions">
+          {BUSINESS_KINDS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={kind === option}
+              disabled={busy || loading}
+              onClick={() => answer({ kind: option })}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
 
-                <section className="scout-panel">
-                  <div className="scout-panel-header">
-                    <div>
-                      <h2>Find businesses worth a conversation</h2>
-                      <p>
-                        Search public company information, review the evidence
-                        and move suitable prospects into the sales pipeline. No
-                        outreach is sent.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Jev Market Presets */}
-                  <div className="scout-presets-box">
-                    <div className="scout-presets-header">
-                      <span className="scout-presets-title">
-                        ⚡ Jev Market Presets
-                      </span>
-                      <small className="scout-presets-subtitle">
-                        Choose an example market, then adapt the targeting rules
-                      </small>
-                    </div>
-                    <div className="scout-presets-list">
-                      {JEV_MARKET_PRESETS.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          className="scout-preset-pill"
-                          disabled={busy || loading}
-                          title={preset.description}
-                          onClick={() => {
-                            dirty.current = true;
-                            setTarget(preset.target);
-                            setMessage(
-                              `Loaded preset: ${preset.label.replace(/^[^\s]+\s/, '')}`,
-                            );
-                          }}
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="scout-target-head">
-                    <div className="scout-target-label-row">
-                      <label htmlFor="scout-target">Target market</label>
-                      <button
-                        type="button"
-                        className="scout-sharpen-btn"
-                        disabled={busy || loading || !target.trim()}
-                        title="Refine your input into a structured 4-part B2B brief using Jev's qualification rules"
-                        onClick={() => {
-                          const sharpened = sharpenQueryWithJev(target);
-                          dirty.current = true;
-                          setTarget(sharpened);
-                          setMessage(
-                            '✨ Target brief sharpened with Jev’s qualification rules.',
-                          );
-                        }}
-                      >
-                        ✨ Sharpen with Jev
-                      </button>
-                    </div>
-                    <span
-                      className={
-                        target.length > maxTarget * 0.9
-                          ? 'scout-counter is-near'
-                          : 'scout-counter'
-                      }
-                    >
-                      {target.length.toLocaleString()} /{' '}
-                      {maxTarget.toLocaleString()}
-                    </span>
-                  </div>
-                  <textarea
-                    id="scout-target"
-                    ref={targetBox}
-                    className="scout-target"
-                    value={target}
-                    maxLength={maxTarget}
-                    spellCheck={false}
-                    disabled={busy || loading}
-                    aria-describedby="scout-target-hint"
-                    placeholder={
-                      'Describe who you want to reach. Markdown is fine.\n\n## Objective\nFind ...\n\n## Good fit\n- ...\n\n## Avoid\n- ...'
-                    }
-                    onKeyDown={(e) => {
-                      // A prompt is written as an outline, so Tab should indent rather
-                      // than jump to the next control and lose the writer's place.
-                      // Shift+Tab still moves focus, which keeps keyboard navigation out.
-                      if (e.key !== 'Tab' || e.shiftKey) return;
-                      e.preventDefault();
-                      const box = e.currentTarget;
-                      const { selectionStart: from, selectionEnd: to } = box;
-                      const next =
-                        target.slice(0, from) + '  ' + target.slice(to);
-                      if (next.length > maxTarget) return;
-                      dirty.current = true;
-                      setTarget(next);
-                      requestAnimationFrame(() => {
-                        box.selectionStart = box.selectionEnd = from + 2;
-                      });
-                    }}
-                    onChange={(e) => {
-                      dirty.current = true;
-                      setTarget(e.target.value);
-                    }}
-                  />
-                  <p id="scout-target-hint" className="scout-small">
-                    Headings and lists are kept as written. Tab indents;
-                    Shift+Tab leaves the field.
-                  </p>
-                  <div className="scout-actions">
-                    <button
-                      className="scout-primary"
-                      disabled={!canDiscover}
-                      aria-describedby="scout-search-status"
-                      onClick={saveAndDiscover}
-                    >
-                      {busy && pending === 'discover'
-                        ? 'Discovering…'
-                        : unsaved
-                          ? '⚡ Save & Find up to 5 businesses'
-                          : 'Find up to 5 businesses'}
-                    </button>
-                    <button
-                      disabled={
-                        busy || loading || !data || !validTarget || !unsaved
-                      }
-                      onClick={() => act('configure')}
-                    >
-                      Save target only
-                    </button>
-                    {data?.campaign && (
-                      <button
-                        disabled={busy}
-                        onClick={() =>
-                          act(data.campaign?.enabled ? 'pause' : 'resume')
-                        }
-                      >
-                        {data.campaign.enabled
-                          ? 'Pause searches'
-                          : 'Resume searches'}
-                      </button>
-                    )}
-                    <button
-                      disabled={busy || loading}
-                      onClick={() => act('refresh')}
-                    >
-                      Refresh
-                    </button>
-                  </div>
-                  <p id="scout-search-status" className="scout-search-status">
-                    {reason}
-                  </p>
-                  <p className="scout-small">
-                    {/* Read from the server rather than written here, so the number
-                      shown is the number actually enforced. */}
-                    {data
-                      ? data.remainingRuns === null
-                        ? 'Research runs are not capped for this workspace. '
-                        : `${data.remainingRuns} of ${data.dailyRuns} research runs remaining today. `
-                      : ''}
-                    Sources and contact details need human review. A saved
-                    target controls searches; recurring execution requires the
-                    connected scheduler.
-                  </p>
-                  {busy && (
-                    <output aria-live="polite" className="scout-working">
-                      <Spinner size={15} />
-                      <span>
-                        {pending.startsWith('enrich')
-                          ? 'Enriching the selected business…'
-                          : pending === 'discover'
-                            ? 'Researching businesses…'
-                            : 'Saving or refreshing…'}{' '}
-                        Research can take about a minute.
-                      </span>
-                    </output>
-                  )}
-                  {message && <output aria-live="polite">{message}</output>}
-                  {error && <p role="alert">{error}</p>}
-                </section>
-                <section
-                  className="scout-agent-board"
-                  aria-labelledby="research-team-heading"
+        {searching ? (
+          <ol className="scout-steps" aria-live="polite">
+            {STEPS.map((step) => {
+              const event = [...liveEvents]
+                .reverse()
+                .find((item) => item.stage === step.stage);
+              return (
+                <li
+                  key={step.stage}
+                  className={event ? `is-${event.status}` : ''}
                 >
-                  <div className="scout-agent-head">
-                    <div>
-                      <span className="scout-eyebrow">RESEARCH TEAM</span>
-                      <h2 id="research-team-heading">
-                        From market search to review queue
-                      </h2>
-                    </div>
-                    <span
-                      className={
-                        busy &&
-                        ['discover', 'enrich'].some((value) =>
-                          pending.startsWith(value),
-                        )
-                          ? 'scout-live'
-                          : 'scout-idle'
-                      }
-                    >
-                      {busy &&
-                      ['discover', 'enrich'].some((value) =>
-                        pending.startsWith(value),
-                      )
-                        ? 'Agents working'
-                        : shownEvents.length
-                          ? 'Latest run'
-                          : 'Ready'}
-                    </span>
-                  </div>
-                  <ol className="scout-agent-flow">
-                    {researchAgents.map((agent, index) => {
-                      const event = [...shownEvents]
-                        .reverse()
-                        .find((item) => item.stage === agent.stage);
-                      return (
-                        <li
-                          key={agent.stage}
-                          className={event ? `is-${event.status}` : ''}
-                        >
-                          <span className="scout-agent-number">
-                            {index + 1}
-                          </span>
-                          <div>
-                            <strong>{agent.name}</strong>
-                            <p>{event?.message || agent.job}</p>
-                          </div>
-                          <span className="scout-agent-state">
-                            {event?.status || 'waiting'}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <p className="scout-agent-note">
-                    Agents only use public business information. Nothing here
-                    contacts a prospect; you decide what enters Enquiries.
-                  </p>
-                </section>
-              </>
-            ),
-          },
-          {
-            id: 'queue',
-            label: 'Review queue',
-            note: newLeads || undefined,
-            panel: (
-              <section>
-                <h2 className="scout-sr-only">Prospect review queue</h2>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="scout-preset-pill"
-                    onClick={() => setTab('import')}
-                    title="Import new target accounts from documents, notes, CSV or JSON"
-                  >
-                    📥 Import leads from brief / CSV
-                  </button>
-                </div>
-                <LeadFilterBar
-                  leads={data?.leads || []}
-                  filter={filter}
-                  onChange={setFilter}
-                  shown={visible.length}
-                />
-                {!data && !error && (
-                  <SkeletonRows rows={5} label="Loading saved leads" />
-                )}
-                {/* An empty list has two quite different causes, and saying which one
-                  it is saves someone re-running a search they did not need. */}
-                {data && !visible.length && (
-                  <p>
-                    {data.leads.length
-                      ? 'No leads match these filters. Clear one, or widen the status.'
-                      : 'Nothing saved yet. Run a search, or set a schedule above and let one run overnight.'}
-                  </p>
-                )}
-                <div className="scout-grid">
-                  {visible.map((lead) => (
-                    <article className="scout-panel" key={lead.id}>
-                      <span className="scout-small">
-                        {lead.status} · Public research, not verified buying
-                        intent
-                      </span>
-                      <h3>{lead.company}</h3>
-                      <a href={lead.website} target="_blank" rel="noreferrer">
-                        Company website ↗
-                      </a>
-                      <p>{lead.data.description}</p>
-                      <h4>Possible fit — AI hypothesis</h4>
-                      <p>{lead.data.opportunity}</p>
-                      <h4>Public business contacts</h4>
-                      {lead.data.contacts.length ? (
-                        <ul>
-                          {lead.data.contacts.map((c, i) => (
-                            <li key={i}>
-                              <strong>{c.kind}: </strong>
-                              {c.value}{' '}
-                              <a
-                                href={c.source}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Source ↗
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>
-                          No contact details supported by the returned evidence.
-                        </p>
-                      )}
-                      <p className="scout-small">
-                        {/* Older saved leads predate checkedAt; "Checked Invalid Date" read as a fault in the evidence rather than a missing field. */}
-                        {lead.data.checkedAt &&
-                        !Number.isNaN(Date.parse(lead.data.checkedAt))
-                          ? `Checked ${new Date(lead.data.checkedAt).toLocaleDateString()}. `
-                          : ''}
-                        Public availability does not establish consent to
-                        marketing.
-                      </p>
-                      <details>
-                        <summary>
-                          Review source evidence ({lead.data.sources.length})
-                        </summary>
-                        {lead.data.sources.map((s, i) => (
-                          <div key={i}>
-                            <a href={s.url} target="_blank" rel="noreferrer">
-                              {s.title || s.url} ↗
-                            </a>
-                            <p className="scout-excerpt">
-                              {s.content ||
-                                'No excerpt returned. Open the source to verify.'}
-                            </p>
-                          </div>
-                        ))}
-                      </details>
-                      <div className="scout-actions">
-                        {['new', 'shortlisted'].includes(lead.status) && (
-                          <>
-                            <button
-                              disabled={busy || researchBlocked}
-                              onClick={() => act('enrich', lead.id)}
-                            >
-                              {pending === 'enrich:' + lead.id
-                                ? 'Enriching…'
-                                : 'Enrich public details'}
-                            </button>
-                            {lead.status === 'new' && (
-                              <button
-                                disabled={busy}
-                                onClick={() => act('shortlist', lead.id)}
-                              >
-                                Shortlist
-                              </button>
-                            )}
-                            {lead.status === 'shortlisted' && (
-                              <button
-                                disabled={busy}
-                                onClick={() => act('promote', lead.id)}
-                              >
-                                Move to Enquiries
-                              </button>
-                            )}
-                            <button
-                              disabled={busy}
-                              onClick={() => act('dismiss', lead.id)}
-                            >
-                              Dismiss
-                            </button>
-                          </>
-                        )}
-                        {lead.status === 'dismissed' && (
-                          <button
-                            disabled={busy}
-                            onClick={() => act('restore', lead.id)}
-                          >
-                            Restore to new leads
-                          </button>
-                        )}
-                        {lead.opportunity_id && (
-                          <Link
-                            href={
-                              '/admin/pipeline?q=' +
-                              encodeURIComponent(lead.company)
-                            }
-                          >
-                            Open Enquiries →
-                          </Link>
-                        )}
-                      </div>
-                      {['shortlisted', 'promoted'].includes(lead.status) && (
-                        <ProspectOutreach
-                          leadId={lead.id}
-                          onEnquiryChange={() => void load()}
-                        />
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            ),
-          },
-          {
-            id: 'import',
-            label: 'Import',
-            panel: (
-              <LeadImporter
-                onImportComplete={async () => {
-                  await load();
-                  setTab('queue');
-                }}
-              />
-            ),
-          },
-          {
-            id: 'schedule',
-            label: 'Automation & history',
-            panel: (
-              <>
-                <LeadSchedule
-                  campaign={data?.campaign ?? null}
-                  busy={busy}
-                  pending={pending}
-                  onSave={(schedule) =>
-                    void act('schedule', undefined, schedule)
-                  }
-                />
-                <details className="scout-panel">
-                  <summary>Recent search runs</summary>
-                  <ul>
-                    {data?.runs.length === 0 && (
-                      <li>No searches have run yet.</li>
-                    )}
-                    {data?.runs.map((run) => (
-                      <li key={run.id}>
-                        <strong>
-                          {new Date(run.created_at).toLocaleString()} ·{' '}
-                          {run.status}
-                        </strong>
-                        <span>
-                          {run.note ||
-                            'In progress. A run left here after interruption needs review.'}
-                        </span>
-                        {data.events.some(
-                          (event) => event.run_id === run.id,
-                        ) && (
-                          <ol className="scout-run-events">
-                            {data.events
-                              .filter((event) => event.run_id === run.id)
-                              .reverse()
-                              .map((event) => (
-                                <li key={event.id}>
-                                  <span>{event.stage}</span>
-                                  <b>{event.status}</b>
-                                  <p>{event.message}</p>
-                                </li>
-                              ))}
-                          </ol>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/admin/audit">Open activity log →</Link>
-                </details>
-                {ready && (
-                  <details className="scout-panel">
-                    <summary>
-                      Business readiness ·{' '}
-                      {ready.database && !ready.missingTables.length
-                        ? 'database connected'
-                        : 'database needs attention'}
-                    </summary>
-                    <ul>
-                      <li>
-                        AI key: {ready.openrouter ? 'configured' : 'missing'}
-                      </li>
-                      <li>
-                        Resend sender and key:{' '}
-                        {ready.resend ? 'configured' : 'not configured'}
-                      </li>
-                      <li>
-                        Production admin allowlist:{' '}
-                        {ready.adminAllowlist
-                          ? 'configured'
-                          : 'not configured; production access stays closed'}
-                      </li>
-                      {ready.missingTables.length > 0 && (
-                        <li>
-                          Missing tables: {ready.missingTables.join(', ')}
-                        </li>
-                      )}
-                      {ready.notes.map((note) => (
-                        <li key={note}>{note}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </>
-            ),
-          },
-        ]}
-      />
+                  {event?.status === 'active' && <Spinner size={13} />}
+                  {step.label}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p
+            id="scout-search-status"
+            className={
+              'scout-search-status' +
+              (latestRun?.status === 'failed' && !running ? ' is-failed' : '')
+            }
+          >
+            {status}
+          </p>
+        )}
+        {message && <output aria-live="polite">{message}</output>}
+        {error && <p role="alert">{error}</p>}
+
+        <details className="scout-brief">
+          <summary>
+            Fine-tune what the search is told
+            {custom && <span> · edited by hand</span>}
+          </summary>
+          <textarea
+            className="scout-target"
+            aria-label="Search brief"
+            value={target}
+            maxLength={maxTarget}
+            spellCheck={false}
+            disabled={busy || loading}
+            rows={12}
+            onChange={(e) => {
+              dirty.current = true;
+              setTarget(e.target.value);
+            }}
+          />
+          <p className="scout-small">
+            Changing the place or the kind of business rewrites this. Agents
+            only read public business pages and never contact anyone.
+          </p>
+        </details>
+      </section>
+
+      <section className="scout-queue" aria-labelledby="scout-queue-title">
+        <h2 id="scout-queue-title">Review</h2>
+        <p className="scout-small">
+          Found from public pages. That is not proof they want to buy, and a
+          public email is not permission to market to them.
+          {data
+            ? ` Anything left in To review for ${data.expiryDays} days is set aside; you can bring it back.`
+            : ''}
+        </p>
+        <LeadFilterBar
+          leads={data?.leads || []}
+          filter={filter}
+          onChange={setFilter}
+          shown={visible.length}
+        />
+        {!data && !error && (
+          <SkeletonRows rows={4} label="Loading saved leads" />
+        )}
+        {data && !visible.length && (
+          <p className="scout-empty">
+            {filter.status === 'new'
+              ? `Nothing to review${filter.market !== 'all' ? ` in ${MARKETS[filter.market]}` : ''}. Run a search above.`
+              : 'No leads here. Try another status or country.'}
+          </p>
+        )}
+        <div className="scout-leads">
+          {visible.map((lead) => (
+            <LeadCard
+              key={lead.id}
+              lead={lead}
+              busy={busy}
+              pending={pending}
+              researchBlocked={researchBlocked}
+              expiryDays={data?.expiryDays ?? 14}
+              now={checkedAt}
+              act={act}
+              reload={() => void load()}
+            />
+          ))}
+        </div>
+      </section>
+
+      <details className="scout-more">
+        <summary>Add businesses from a list</summary>
+        <LeadImporter
+          onImportComplete={async () => {
+            await load();
+            setFilter((current) => ({
+              ...current,
+              status: 'new',
+              market: 'all',
+            }));
+          }}
+        />
+      </details>
+
+      <details className="scout-more">
+        <summary>Search on a schedule</summary>
+        <LeadSchedule
+          campaign={data?.campaign ?? null}
+          busy={busy}
+          pending={pending}
+          onSave={(schedule) => void act('schedule', undefined, schedule)}
+        />
+        {data?.campaign && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => act(data.campaign?.enabled ? 'pause' : 'resume')}
+          >
+            {data.campaign.enabled ? 'Pause all searching' : 'Resume searching'}
+          </button>
+        )}
+        <h3>Recent searches</h3>
+        <ul className="scout-runs">
+          {data?.runs.length === 0 && <li>No searches have run yet.</li>}
+          {data?.runs.slice(0, 8).map((run) => (
+            <li key={run.id} className={`is-${run.status}`}>
+              <b>{new Date(run.created_at).toLocaleString()}</b>
+              <span>{run.note || 'Still running, or stopped part way.'}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="scout-small">
+          {data && data.remainingRuns !== null
+            ? `${data.remainingRuns} of ${data.dailyRuns} searches left today. `
+            : ''}
+          {ready &&
+            (ready.database && !ready.missingTables.length
+              ? 'Database connected. '
+              : 'The database needs attention. ')}
+          <Link href="/admin/agents">AI usage</Link> ·{' '}
+          <Link href="/admin/audit">Activity log</Link>
+        </p>
+      </details>
     </div>
+  );
+}
+
+function LeadCard({
+  lead,
+  busy,
+  pending,
+  researchBlocked,
+  expiryDays,
+  now,
+  act,
+  reload,
+}: {
+  lead: Lead;
+  busy: boolean;
+  pending: string;
+  researchBlocked: boolean;
+  expiryDays: number;
+  /** When the list was loaded, so the countdown is the same on every render. */
+  now: number;
+  act: (action: string, id?: string) => Promise<boolean>;
+  reload: () => void;
+}) {
+  const market = leadMarket(lead);
+  const contacts = Array.isArray(lead.data.contacts) ? lead.data.contacts : [];
+  const sources = Array.isArray(lead.data.sources) ? lead.data.sources : [];
+  const found = shortDate(lead.created_at);
+  // Counted from the last change, the same clock the server expires on.
+  const daysLeft =
+    lead.status === 'new' && lead.updated_at
+      ? Math.max(
+          0,
+          Math.ceil(
+            (Date.parse(lead.updated_at) + expiryDays * DAY - now) / DAY,
+          ),
+        )
+      : null;
+  const when =
+    lead.status === 'dismissed'
+      ? lead.data.expiredAt
+        ? `Set aside ${shortDate(lead.data.expiredAt)}: not reviewed within ${expiryDays} days`
+        : 'Marked not a fit'
+      : [
+          found && `Found ${found}`,
+          daysLeft !== null &&
+            (daysLeft <= 1
+              ? 'Set aside tomorrow if not reviewed'
+              : `${daysLeft} days left to review`),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+
+  return (
+    <article className="scout-lead" data-status={lead.status}>
+      <div className="scout-lead-head">
+        <h3>{lead.company}</h3>
+        {market && <span className="scout-lead-market">{MARKETS[market]}</span>}
+      </div>
+      <a
+        className="scout-lead-site"
+        href={lead.website}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {lead.domain} ↗
+      </a>
+      {lead.data.description && <p>{lead.data.description}</p>}
+      {lead.data.opportunity && (
+        <p className="scout-lead-fit">
+          <b>Possible fit (a guess to check):</b> {lead.data.opportunity}
+        </p>
+      )}
+      {contacts.length ? (
+        <ul className="scout-lead-contacts">
+          {contacts.map((c, i) => {
+            const href = contactHref(c.kind, c.value);
+            return (
+              <li key={i}>
+                <span>{c.kind}</span>{' '}
+                {href ? (
+                  <a href={href} target="_blank" rel="noreferrer">
+                    {c.value}
+                  </a>
+                ) : (
+                  c.value
+                )}{' '}
+                <a href={c.source} target="_blank" rel="noreferrer">
+                  source
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="scout-small">No public contact found on their pages.</p>
+      )}
+      {lead.data.people?.length ? (
+        <ul className="scout-lead-contacts">
+          {lead.data.people.map((p, i) => (
+            <li key={i}>
+              <span>ask for</span> {p.name}
+              {p.role ? `, ${p.role}` : ''}
+              {p.confirmed ? '' : ' (unconfirmed, check first)'}{' '}
+              {p.source && (
+                <a href={p.source} target="_blank" rel="noreferrer">
+                  source
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {lead.data.outreach?.opener && (
+        <OutreachDrafts drafts={lead.data.outreach} />
+      )}
+      {sources.length > 0 && (
+        <details className="scout-lead-sources">
+          <summary>Sources ({sources.length})</summary>
+          {sources.map((s, i) => (
+            <div key={i}>
+              <a href={s.url} target="_blank" rel="noreferrer">
+                {s.title || s.url} ↗
+              </a>
+              <p className="scout-excerpt">
+                {s.content || 'No excerpt returned. Open the source to check.'}
+              </p>
+            </div>
+          ))}
+        </details>
+      )}
+      {/* A div, not <footer>: globals.css styles every footer as the site's
+          dark page footer. */}
+      <div className="scout-lead-foot">
+        <span className="scout-small">{when}</span>
+        <div className="scout-lead-actions">
+          {lead.status === 'new' && (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act('dismiss', lead.id)}
+              >
+                Not a fit
+              </button>
+              <button
+                type="button"
+                className="scout-primary"
+                disabled={busy}
+                onClick={() => void act('shortlist', lead.id)}
+              >
+                Shortlist
+              </button>
+            </>
+          )}
+          {lead.status === 'shortlisted' && (
+            <>
+              <button
+                type="button"
+                disabled={busy || researchBlocked}
+                title="Search their public pages again for newer details"
+                onClick={() => void act('enrich', lead.id)}
+              >
+                {pending === 'enrich:' + lead.id ? 'Checking…' : 'Check again'}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act('dismiss', lead.id)}
+              >
+                Not a fit
+              </button>
+              <button
+                type="button"
+                className="scout-primary"
+                disabled={busy}
+                onClick={() => void act('promote', lead.id)}
+              >
+                Move to Enquiries
+              </button>
+            </>
+          )}
+          {lead.status === 'dismissed' && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void act('restore', lead.id)}
+            >
+              Bring back
+            </button>
+          )}
+          {lead.opportunity_id && (
+            <Link
+              href={'/admin/pipeline?q=' + encodeURIComponent(lead.company)}
+            >
+              Open in Enquiries →
+            </Link>
+          )}
+        </div>
+      </div>
+      {['shortlisted', 'promoted'].includes(lead.status) && (
+        <ProspectOutreach leadId={lead.id} onEnquiryChange={reload} />
+      )}
+    </article>
+  );
+}
+
+/**
+ * A profile or chat link for the kinds a person opens on their phone. Only
+ * values that already look like a handle or a number become links, so a typo
+ * in a list shows as text rather than opening someone else's page.
+ */
+function contactHref(kind: string, value: string): string | null {
+  const v = value.trim();
+  if (kind === 'instagram') {
+    const handle = v.replace(/^@/, '');
+    return /^[a-z0-9._]{1,30}$/i.test(handle)
+      ? `https://www.instagram.com/${handle}/`
+      : null;
+  }
+  if (kind === 'whatsapp') {
+    const digits = v.replace(/[^\d]/g, '');
+    return digits.length >= 10 ? `https://wa.me/${digits}` : null;
+  }
+  if (kind === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+    return `mailto:${v}`;
+  return null;
+}
+
+/**
+ * The messages drafted for this lead, to copy and send by hand. There is no
+ * send button on purpose: DMs leave from the founder's own account.
+ */
+function OutreachDrafts({ drafts }: { drafts: OutreachDraftSet }) {
+  const [copied, setCopied] = useState('');
+  const steps = [
+    ['First message', drafts.opener],
+    ['Follow-up, day 3', drafts.followUp],
+    ['Last message, day 14', drafts.close],
+  ].filter(([, body]) => body);
+  async function copy(label: string, body: string) {
+    try {
+      await navigator.clipboard.writeText(body);
+      setCopied(label);
+    } catch {
+      setCopied('');
+    }
+  }
+  return (
+    <details className="scout-lead-sources">
+      <summary>
+        Drafted messages{drafts.channel ? ` (${drafts.channel})` : ''}
+        {drafts.hold ? ' · on hold' : ''}
+      </summary>
+      {drafts.hold && (
+        <p className="scout-lead-fit">
+          <b>Hold:</b> {drafts.hold}
+        </p>
+      )}
+      {steps.map(([label, body]) => (
+        <div key={label} className="scout-draft">
+          <div className="scout-draft-head">
+            <b>{label}</b>
+            <button type="button" onClick={() => void copy(label, body)}>
+              {copied === label ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <p className="scout-draft-body">{body}</p>
+        </div>
+      ))}
+    </details>
   );
 }

@@ -8,6 +8,7 @@ import {
   type LeadFilter,
   type StoredLead,
 } from '@/lib/lead-filters';
+import { isMarket } from '@/lib/prospect-market';
 import {
   CONTENT_TYPE,
   exportFilename,
@@ -37,9 +38,11 @@ function filterFrom(params: URLSearchParams): LeadFilter {
     const value = Number(params.get(name));
     return Number.isFinite(value) && value > 0 ? Math.min(value, max) : 0;
   };
+  const market = params.get('market');
   return {
     ...EMPTY_FILTER,
     status: (params.get('status') || 'all') as LeadFilter['status'],
+    market: isMarket(market) ? market : 'all',
     contact: (params.get('contact') || 'any') as LeadFilter['contact'],
     minSources: number('minSources', 50),
     withinDays: number('withinDays', 3650),

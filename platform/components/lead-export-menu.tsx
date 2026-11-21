@@ -55,6 +55,7 @@ export function LeadExportMenu({
       const query = new URLSearchParams({
         format,
         status: filter.status,
+        market: filter.market,
         contact: filter.contact,
         minSources: String(filter.minSources),
         withinDays: String(filter.withinDays),

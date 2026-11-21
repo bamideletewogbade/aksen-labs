@@ -6,8 +6,9 @@ import {
   CONTACT_LABEL,
   EMPTY_FILTER,
   LEAD_STATUSES,
+  matchesFilter,
   STATUS_LABEL,
-  filterIsActive,
+  marketCounts,
   runsPresent,
   statusCounts,
   type ContactFilter,
@@ -15,6 +16,7 @@ import {
   type LeadStatus,
   type StoredLead,
 } from '@/lib/lead-filters';
+import { MARKETS, type Market } from '@/lib/prospect-market';
 
 /**
  * The controls over the saved lead queue.
@@ -65,9 +67,17 @@ export function LeadFilterBar({
   // highlight instead of moving anything.
   const [flash, setFlash] = useState(false);
   const firstRender = useRef(true);
-  const counts = statusCounts(leads);
+  // Status counts follow the chosen country, so "To review 3" means three in
+  // the market on screen, not three somewhere.
+  const inMarket =
+    filter.market === 'all'
+      ? leads
+      : leads.filter((lead) =>
+          matchesFilter(lead, { ...EMPTY_FILTER, market: filter.market }),
+        );
+  const counts = statusCounts(inMarket);
+  const byMarket = marketCounts(leads);
   const runs = runsPresent(leads);
-  const active = filterIsActive(filter);
   const set = (patch: Partial<LeadFilter>) => onChange({ ...filter, ...patch });
 
   useEffect(() => {
@@ -85,13 +95,21 @@ export function LeadFilterBar({
   // control that exists to look thorough.
   const offerRuns = runs.length > 1;
 
+  // In the order the work moves: review, keep, hand to Enquiries, set aside.
   const chips: { key: 'all' | LeadStatus; label: string; count: number }[] = [
-    { key: 'all', label: 'Everything', count: counts.all },
     ...LEAD_STATUSES.map((status) => ({
       key: status,
       label: STATUS_LABEL[status],
       count: counts[status] ?? 0,
     })),
+    { key: 'all', label: 'All', count: counts.all },
+  ];
+  const marketOptions: { key: 'all' | Market; label: string }[] = [
+    ...(Object.keys(MARKETS) as Market[]).map((key) => ({
+      key,
+      label: MARKETS[key],
+    })),
+    { key: 'all', label: 'Every country' },
   ];
 
   const pills: { label: string; clear: Partial<LeadFilter> }[] = [];
@@ -141,6 +159,20 @@ export function LeadFilterBar({
             </button>
           )}
         </div>
+        <fieldset className="lead-market">
+          <legend className="scout-visually-hidden">Country</legend>
+          {marketOptions.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={filter.market === option.key}
+              onClick={() => set({ market: option.key })}
+            >
+              {option.label}
+              <span>{byMarket[option.key] ?? 0}</span>
+            </button>
+          ))}
+        </fieldset>
         <button
           type="button"
           className={'lead-more' + (pills.length ? ' has-filters' : '')}
@@ -279,9 +311,7 @@ export function LeadFilterBar({
           className={'lead-count' + (flash ? ' is-changed' : '')}
           aria-live="polite"
         >
-          {shown === leads.length
-            ? `${leads.length} saved ${leads.length === 1 ? 'lead' : 'leads'}`
-            : `${shown} of ${leads.length} leads`}
+          {`${shown} ${shown === 1 ? 'lead' : 'leads'}`}
         </p>
         {pills.map((pill) => (
           <button
@@ -294,11 +324,19 @@ export function LeadFilterBar({
             <span className="scout-visually-hidden">, remove this filter</span>
           </button>
         ))}
-        {active && (
+        {/* Status and country are where you are, not filters to undo, so
+            clearing keeps them and only drops the refinements. */}
+        {(pills.length > 0 || filter.text.trim() !== '') && (
           <button
             type="button"
             className="lead-reset"
-            onClick={() => onChange(EMPTY_FILTER)}
+            onClick={() =>
+              onChange({
+                ...EMPTY_FILTER,
+                status: filter.status,
+                market: filter.market,
+              })
+            }
           >
             Clear all
           </button>
