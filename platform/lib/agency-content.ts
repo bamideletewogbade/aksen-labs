@@ -21,17 +21,17 @@ export const services: ServiceItem[] = [
       'Give customers a clear, dependable path from discovering your business to choosing, paying, receiving orders, and coming back.',
     buyerExplanation: 'Help customers discover, choose and buy from you',
     capabilities: [
-      'Websites & digital storefronts',
-      'Checkout, Mobile Money & card payments',
-      'Booking & scheduling flows',
-      'Customer enquiries & service tools',
+      'Websites, online shops & full admin backends',
+      'Checkout, card & mobile money payments',
+      'Booking, admissions & scheduling flows',
+      'Customer enquiries & self-service tools',
     ],
     question: 'How do we turn customer interest into reliable revenue?',
     deliverable:
-      'A connected buying experience with the payment, enquiry, and order tools your team needs behind it.',
+      'A connected buying experience with the payment, enquiry, and admin tools your team needs behind it.',
     exampleScope: [
-      'Storefront design & build',
-      'Paystack / MoMo integration',
+      'Storefront & full shop admin backend',
+      'Online payment & checkout integration',
       'Automated order confirmations',
       'Staff enquiry inbox',
     ],
@@ -91,7 +91,7 @@ export const services: ServiceItem[] = [
     title: 'Digital products & new services',
     short: 'Test a new idea, then build a custom application or service.',
     description:
-      'Turn a new business idea into a tested digital product—built for real users, connected to local payments, and ready to launch.',
+      'Turn a new business idea into a tested digital product built for real users, connected to online payments and ready to launch.',
     buyerExplanation: 'Turn a business idea into something people can use',
     capabilities: [
       'Customer research & idea testing',

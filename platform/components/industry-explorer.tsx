@@ -74,6 +74,30 @@ const industries = [
     ],
   },
   {
+    name: 'Schools & EduConsult',
+    image: 'agency-founders',
+    alt: 'Education advisors reviewing student applications and plans',
+    title: 'Faster admissions answers without burying your advisors.',
+    challenge:
+      'Prospective students and parents ask the same fee, intake and document questions across WhatsApp and email every day.',
+    opportunity:
+      'Answer routine admissions questions from your approved guide, collect transcripts and goals up front, and route qualified applicants straight to a counsellor.',
+    steps: [
+      [
+        'Enquire',
+        'An applicant checks requirements, tuition ranges and intake dates any time of day.',
+      ],
+      [
+        'Qualify',
+        'The desk captures their course interest, budget and documents in one structured record.',
+      ],
+      [
+        'Advise',
+        'Your team steps in for counselling, applications and enrolment with full context.',
+      ],
+    ],
+  },
+  {
     name: 'Property',
     image: 'property-workflow',
     alt: 'Property professionals reviewing a building',

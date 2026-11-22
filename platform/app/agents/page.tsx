@@ -65,9 +65,10 @@ export default function AgentsPage() {
             <p className="agency-eyebrow">TRY IT. NO ACCOUNT.</p>
             <h2>A shop’s front desk, live.</h2>
             <p>
-              This agent runs a made-up skincare shop in Accra. Ask it what a
-              customer would. Watch what it checks before it answers, and what
-              it passes to the owner instead of deciding.
+              This sample agent runs a skincare shop, and the same front-desk
+              pattern works for hotels, schools, edu-consultancies and service
+              teams. Ask it what a customer would. Watch what it checks before
+              it answers, and what it passes to the owner instead of deciding.
             </p>
             <span className="refresh-small-index">IT CAN</span>
             <ul className="ag-checks">

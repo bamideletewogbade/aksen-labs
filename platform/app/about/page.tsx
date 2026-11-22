@@ -8,7 +8,7 @@ import { Reveal } from '@/components/agency-motion';
 export const metadata: Metadata = {
   title: 'About Aksen Labs',
   description:
-    'A Ghana-based digital transformation agency building websites, connected business systems and digital products for African businesses.',
+    'Aksen Labs builds websites with full admin backends, WhatsApp order desks, connected business systems and digital products for growing businesses anywhere.',
 };
 export default function AboutPage() {
   return (
@@ -18,8 +18,8 @@ export default function AboutPage() {
         <PageIntro
           variant="about"
           label="ABOUT AKSEN LABS"
-          title={<>A digital studio, built in Accra.</>}
-          text="Aksen Labs builds websites, connects the systems a business already runs on, and develops digital products. You deal directly with the people building your project, and the scope and price are agreed in writing before anything starts."
+          title={<>Practical websites and systems, built in the open.</>}
+          text="Aksen Labs builds websites with full admin backends, WhatsApp desks and connected business systems for shops, hotels, schools, consultancies and growing teams. You deal directly with the people building your project, and the scope and price are agreed in writing before anything starts."
           image="agency-founders"
           alt="Two entrepreneurs collaborating in a contemporary design studio"
         />
@@ -38,9 +38,9 @@ export default function AboutPage() {
             <p>
               The job is working out which of those is actually costing you
               money, building the fix, and leaving your team able to run it
-              without us. Sometimes that is a shop. Sometimes it is shared
-              customer records, reporting that tells you something you did not
-              know, or a service you did not offer before.
+              without us. Sometimes that is an online shop with its own admin.
+              Sometimes it is a hotel booking desk, an admissions portal, or
+              shared customer records.
             </p>
             <Link className="agency-text-link" href="/solutions">
               Explore our services <ArrowUpRight size={18} />
@@ -80,18 +80,19 @@ export default function AboutPage() {
         <section className="agency-container refresh-section refresh-scope">
           <Reveal>
             <p className="agency-eyebrow">WHERE WE WORK</p>
-            <h2>Based in Ghana, open to anywhere we can actually deliver.</h2>
+            <h2>Remote-first delivery, wherever your business operates.</h2>
           </Reveal>
           <Reveal delay={60}>
             <p>
-              Nigeria, elsewhere in Africa, and further out where the fit is
-              right. We scope each market properly before taking work in it.
+              Whether you run a shop, a hotel, a school, an edu-consultancy or a
+              service team, if we can solve the bottleneck cleanly we can work
+              with you.
             </p>
             <p>
-              Every market has its own habits. Which channels customers actually
-              message on, what the connectivity is like, how people expect to
-              pay. That shapes a build far more than any choice of framework
-              does.
+              Every business has its own habits: which channels customers
+              message on, how bookings or admissions are confirmed, and how
+              people expect to pay. That shapes every build far more than any
+              choice of framework does.
             </p>
           </Reveal>
         </section>
