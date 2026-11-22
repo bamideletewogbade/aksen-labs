@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Globe, Layers, MessageCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 import { Reveal } from '@/components/agency-motion';
 import { HeroShowcase } from '@/components/hero-animations';
@@ -21,15 +21,15 @@ import { WhatsAppLink } from '@/components/whatsapp-link';
 
 const pillars = [
   {
-    icon: Globe,
+    number: '01',
     title: 'Websites & online shops',
     description:
-      'Clean websites, product catalogues, bookings and Paystack checkout built so customers can find you and order without friction.',
+      'Clean websites, product catalogues, bookings and online checkout, complete with a full admin backend so you can manage products, prices, stock and orders yourself.',
     href: '/solutions',
     linkLabel: 'See websites & shops',
   },
   {
-    icon: MessageCircle,
+    number: '02',
     title: 'WhatsApp & support desks',
     description:
       'Assistants that answer from your approved prices, collect complete order details and pass special requests straight to you.',
@@ -37,7 +37,7 @@ const pillars = [
     linkLabel: 'See how agents work',
   },
   {
-    icon: Layers,
+    number: '03',
     title: 'Business systems',
     description:
       'Practical internal tools for orders, client records, approvals and daily operations so work stops living inside chat threads.',
@@ -59,7 +59,7 @@ const openTools = [
     badge: 'LIVE DEMO',
     title: 'Order walkthrough',
     description:
-      'Follow one fictional enquiry from first message to quote, Paystack check and handover.',
+      'Follow one fictional enquiry from first message to quote, payment check and handover.',
     href: '/order-demo',
     cta: 'Open order demo',
   },
@@ -107,38 +107,36 @@ export default function Home() {
           </Reveal>
 
           <div className="home-pillars">
-            {pillars.map((pillar, index) => {
-              const Icon = pillar.icon;
-              return (
-                <Reveal
-                  key={pillar.title}
-                  delay={index * 60}
-                  className="home-pillar-card"
-                >
-                  <span className="home-pillar-icon" aria-hidden="true">
-                    <Icon size={20} />
-                  </span>
-                  <h3>{pillar.title}</h3>
-                  <p>{pillar.description}</p>
-                  <Link className="agency-text-link" href={pillar.href}>
-                    {pillar.linkLabel} <ArrowUpRight size={16} />
-                  </Link>
-                </Reveal>
-              );
-            })}
+            {pillars.map((pillar, index) => (
+              <Reveal
+                key={pillar.title}
+                delay={index * 60}
+                className="home-pillar-card"
+              >
+                <span className="home-pillar-num" aria-hidden="true">
+                  {pillar.number}
+                </span>
+                <h3>{pillar.title}</h3>
+                <p>{pillar.description}</p>
+                <Link className="agency-text-link" href={pillar.href}>
+                  {pillar.linkLabel}{' '}
+                  <ArrowUpRight size={15} strokeWidth={1.75} />
+                </Link>
+              </Reveal>
+            ))}
           </div>
         </section>
 
-        {/* 3. One WhatsApp order followed end to end, paired with the exact rule boundary. */}
+        {/* 3. One enquiry followed end to end across industries, paired with the rule boundary. */}
         <section id="one-enquiry" className="refresh-soft-band">
           <div className="agency-container refresh-section refresh-flow">
             <Reveal className="refresh-flow-head">
               <p className="agency-eyebrow">ONE ENQUIRY, START TO FINISH</p>
-              <h2>Watch one message become a paid order.</h2>
+              <h2>Watch one message become finished work.</h2>
               <p>
-                Forty evening messages often hide three real orders. Here is how
-                one of those orders runs from first reply to confirmed payment
-                while you sleep.
+                Pick a business example below and click through the four steps
+                to see how routine enquiries get answered, logged in your admin
+                and handed to your team ready to act on.
               </p>
             </Reveal>
 
@@ -150,16 +148,26 @@ export default function Home() {
               <div className="home-rule-col">
                 <span className="refresh-small-index">RUNS ON ITS OWN</span>
                 <ul>
-                  <li>Answers from your listed prices and delivery areas</li>
-                  <li>Collects name, quantity, address and phone number</li>
-                  <li>Sends the Paystack link and logs the paid order</li>
+                  <li>
+                    Answers from your listed prices, room rates or programme
+                    guides
+                  </li>
+                  <li>
+                    Collects every detail an order, booking or application needs
+                  </li>
+                  <li>
+                    Sends the payment link and logs the confirmed record in your
+                    admin
+                  </li>
                 </ul>
               </div>
               <div className="home-rule-col">
                 <span className="refresh-small-index">COMES TO YOU</span>
                 <ul>
-                  <li>A custom price, bulk discount or unlisted item</li>
-                  <li>A delivery date you have not already approved</li>
+                  <li>A custom price, group discount or unlisted request</li>
+                  <li>
+                    A date, room or deadline you have not already approved
+                  </li>
                   <li>A complaint, refund or anything it is unsure about</li>
                 </ul>
               </div>
@@ -198,7 +206,7 @@ export default function Home() {
                   <h3>{tool.title}</h3>
                   <p>{tool.description}</p>
                   <span className="home-try-cta">
-                    {tool.cta} <ArrowUpRight size={16} />
+                    {tool.cta} <ArrowUpRight size={15} strokeWidth={1.75} />
                   </span>
                 </Link>
               </Reveal>
@@ -232,7 +240,8 @@ export default function Home() {
               </ul>
               <div className="agency-actions">
                 <Link className="agency-button" href="/agent-mapper">
-                  Book a free assessment <ArrowUpRight size={19} />
+                  Book a free assessment{' '}
+                  <ArrowUpRight size={18} strokeWidth={1.75} />
                 </Link>
                 <WhatsAppLink />
               </div>
@@ -243,7 +252,7 @@ export default function Home() {
                   I would rather show you the thing running than tell you what
                   it could do.
                 </p>
-                <cite>Accra &amp; Lagos. Built in the open.</cite>
+                <cite>Aksen Labs · Built in the open.</cite>
               </blockquote>
             </Reveal>
           </div>

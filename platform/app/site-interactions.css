@@ -159,6 +159,10 @@
 }
 @media (max-width: 620px) {
   .agency-site .whatsapp-link.is-footer {
+    /* Its own line on a phone. Inline, it sometimes fit beside the copyright
+       and its top margin pushed it up over the text (seen at 375px). */
+    display: flex;
+    width: fit-content;
     margin: 10px 0 0;
     /* The footer variant sets min-height to 0 so it can sit inline on a wide
        screen. On a phone it is a 32px-tall tap target on every page of the

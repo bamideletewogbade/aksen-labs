@@ -1,40 +1,27 @@
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  BellRing,
-  BookOpen,
-  FileText,
-  MessageCircle,
-  Search,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react';
-import { agentDesks, type DeskIcon } from '@/lib/agent-desks';
-
-const icons: Record<DeskIcon, LucideIcon> = {
-  message: MessageCircle,
-  search: Search,
-  file: FileText,
-  bell: BellRing,
-  chart: TrendingUp,
-  book: BookOpen,
-};
+import { ArrowUpRight } from 'lucide-react';
+import { agentDesks } from '@/lib/agent-desks';
 
 /**
- * One card per desk. `compact` drops the hand-over line for the homepage,
- * where the section above it has already made that argument in full.
+ * One card per desk. Uses clean editorial numbering rather than stock icons so
+ * each job reads like a clear operational role. `compact` drops the hand-over
+ * line when the surrounding section already states it.
  */
 export function AgentDeskGrid({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`ag-desks ${compact ? 'is-compact' : ''}`}>
-      {agentDesks.map((desk) => {
-        const Icon = icons[desk.icon];
+      {agentDesks.map((desk, index) => {
         const href = compact ? `/agents#${desk.id}` : desk.href;
+        const number = String(index + 1).padStart(2, '0');
         const title = (
           <>
-            <Icon size={18} aria-hidden="true" />
+            <span className="refresh-small-index" aria-hidden="true">
+              {number}
+            </span>
             {desk.title}
-            {href && <ArrowUpRight size={15} aria-hidden="true" />}
+            {href && (
+              <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            )}
           </>
         );
         return (

@@ -4582,6 +4582,23 @@ footer > span {
 .aksen-guide-trigger .brand-signal {
   transition: background-color 0.2s ease;
 }
+/* Phones only: the hero has its own buttons, and the launcher covered its
+   copy. It comes back as soon as the visitor scrolls past the hero. */
+@media (max-width: 760px) {
+  .aksen-guide-trigger {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease,
+      visibility 0.2s;
+  }
+  .aksen-guide-trigger.is-hero-visible {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px) scale(0.92);
+  }
+}
 .aksen-guide-trigger:hover {
   transform: translateY(-2px);
   color: #071008;
