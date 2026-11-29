@@ -37,7 +37,7 @@ cd platform && pnpm dev
 - `pnpm e2e` opens all twenty-two admin screens in a real browser and reports any that fail to render or hydrate. It signs itself in by writing a session row, never by typing the password. It reads the live database unless `E2E_DATABASE_URL` points at a Neon branch, so it looks and does not click.
 - `pnpm e2e --mobile-review` opens every admin screen in a real mobile browser at 390px, reports sideways overflow, small tap targets and fields that make a phone zoom, then checks the phone tab bar and sheets. Screenshots land in `platform/work/admin-mobile-review/`. Phone layout lives in `app/admin/admin-mobile.css` and `components/admin-mobile-chrome.tsx`.
 - With the dev server running, `node tests/e2e/public-mobile-review.mjs` checks every public page at 390px, and `node tests/e2e/leak-finder-review.mjs` walks the free assessment end to end at 320, 390, 768, 1280 and 1440px without sending anything. Screenshots land in `platform/work/`.
-- The free assessment (`/agent-mapper`) answers from rules (`lib/mapper-fallback.ts`) unless `MAPPER_LIVE=on`. That is deliberate: see `app/api/recommendation/route.ts`.
+- The free assessment (`/agent-mapper`) answers from rules (`lib/mapper-fallback.ts`) unless `MAPPER_LIVE=on`, and Ask Aksen answers with each knowledge entry's written `reply` (`lib/support-knowledge.ts`) unless `GUIDE_LIVE=on`. That is deliberate, so a dead AI key never makes a visitor wait: see `app/api/recommendation/route.ts` and `app/api/chat/route.ts`.
 - Public pages live in `app/`, styled by the per-surface CSS files in `app/*.css`. `refresh.css` carries the public site.
 - Comments explain *why*, in the voice of the surrounding code. Match it.
 

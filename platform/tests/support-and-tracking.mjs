@@ -226,6 +226,9 @@ route = route.replace(
 );
 const { POST } = await import(uri(route));
 process.env.OPENROUTER_API_KEY = 'synthetic';
+// The model path is off by default since 29 Nov 2026 (GUIDE_LIVE). Checked
+// switched off first, then on for the model-path checks that follow.
+delete process.env.GUIDE_LIVE;
 const ask = (body, headers = {}) =>
   POST(
     new Request('https://local/api/chat', {
@@ -239,6 +242,42 @@ assert.equal(
   403,
 );
 assert.equal((await ask({ question: 'x'.repeat(701) })).status, 400);
+// Switched off: the written reply, at once, with no model call, no handoff
+// and nothing filed for the team.
+globalThis.aiOptions = null;
+let off = await (
+  await ask({ question: 'How much does a website cost?' })
+).json();
+assert.equal(off.source, 'knowledge-base');
+assert.equal(globalThis.aiOptions, null);
+assert.ok(off.answer.includes('free for every business'));
+assert.equal(off.handoff.needed, false);
+assert.equal(globalThis.savedNotes.length, 0);
+off = await (
+  await ask({ question: 'How do I contact you on WhatsApp?' })
+).json();
+assert.match(off.answer, /\+234/);
+off = await (
+  await ask({ question: 'Do you have case studies or past clients?' })
+).json();
+assert.match(off.answer, /permission/);
+assert.doesNotMatch(off.answer, /Frame Shop|TFS/);
+// Every reply is shown to visitors as it stands, so none may carry an
+// instruction written for a model, or an em dash.
+for (const article of knowledge.supportArticles()) {
+  assert.ok(article.reply.trim().length > 40, `${article.id} has no reply`);
+  assert.doesNotMatch(
+    article.reply,
+    /\bdo not (name|claim|invent)\b|—/i,
+    article.id,
+  );
+}
+// A request for a person is still filed while switched off.
+off = await (await ask({ question: 'I want to talk to a person' })).json();
+assert.equal(off.handoff.needed, true);
+assert.equal(globalThis.savedNotes.length, 1);
+globalThis.savedNotes = [];
+process.env.GUIDE_LIVE = 'on';
 assert.equal((await ask({ question: 'Hi', scenario: 'invented' })).status, 400);
 assert.equal(
   (await ask({ question: 'Hi', history: 'x'.repeat(13000) })).status,

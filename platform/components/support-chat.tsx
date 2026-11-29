@@ -147,7 +147,8 @@ export function SupportChat({
         )}
         {fallback && (
           <small className="support-note">
-            Showing saved information or a support handoff.
+            From Aksen’s published information. A person answers anything about
+            your own business.
           </small>
         )}
         {!!references.length && (
@@ -214,6 +215,9 @@ export function SupportChat({
           and payment details out of this chat.
         </small>
         <Link href="/agent-mapper">Contact the Aksen team</Link>
+        {/* The two links sat flush and read as one: "Contact the Aksen
+            teamWhat we do". */}
+        <span aria-hidden="true"> · </span>
         <Link href={scenario ? '/agent-mapper' : '/solutions'}>
           {scenario ? 'Discuss your own support assistant' : 'What we do'}
         </Link>

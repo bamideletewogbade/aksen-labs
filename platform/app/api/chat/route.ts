@@ -16,6 +16,19 @@ import {
   type SupportScenario,
 } from '@/lib/support-knowledge';
 
+/**
+ * Whether Ask Aksen may call a model. Off unless GUIDE_LIVE is "on"
+ * (29 Nov 2026), the same call as the free assessment's MAPPER_LIVE.
+ *
+ * With the key dead (AI Gateway 401), every question spent about four
+ * seconds failing, then got saved text anyway, was logged as an error and
+ * was filed in the admin as "visitor needs human assistance". Off, each
+ * question gets its matching entry's written reply at once, and only a real
+ * request for a person (requestedHandoff) is filed for the team. The model
+ * path below is unchanged for the day it is switched back on.
+ */
+const guideLive = () => process.env.GUIDE_LIVE?.trim() === 'on';
+
 async function POSTHandler(request: Request) {
   if (
     request.headers.get('origin') &&
@@ -122,7 +135,15 @@ async function POSTHandler(request: Request) {
     if (forcedHandoff && !scenario) {
       answer =
         'I can help with general Aksen questions, but I cannot access private accounts, orders or project records here. Please use the enquiry form to give the team your contact details and a short description, or use your agreed project support channel. Do not share passwords or payment credentials in this chat.';
+    } else if (!guideLive() && !scenario) {
+      // The written reply is the answer, not a fallback: no handoff, no
+      // error, nothing filed for the team unless the visitor asked for a
+      // person (handled above).
+      answer = supportFallback(selected, question);
     } else {
+      // A demonstration without the model goes straight to its own note
+      // rather than waiting on a call that is switched off.
+      if (!guideLive()) throw new Error('Guide model switched off');
       if (!aiConfigured()) throw new Error('Provider not configured');
       // Persistent shared cost guard, independent of user-supplied identities.
       const bucket = `support-${new Date().toISOString().slice(0, 13)}`;
@@ -176,7 +197,9 @@ APPROVED KNOWLEDGE (${knowledgeVersion}):\n${knowledge}`,
       status: 'success',
       outcome: handoff
         ? 'Human assistance recommended'
-        : 'Answered from approved knowledge',
+        : source === 'knowledge-base'
+          ? 'Answered with the written reply (no model)'
+          : 'Answered from approved knowledge',
       durationMs: Date.now() - started,
       costMicros,
       trace: {
