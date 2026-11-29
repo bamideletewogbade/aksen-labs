@@ -8,9 +8,9 @@ import { StandaloneMapper } from '@/components/standalone-mapper';
 import { WhatsAppLink } from '@/components/whatsapp-link';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 export const metadata: Metadata = {
-  title: 'Discuss Your Business | Aksen Labs',
+  title: 'Find your biggest leak | Aksen Labs',
   description:
-    'Answer three questions about your business, see a suggested starting point and choose whether to send an enquiry to Aksen Labs.',
+    'A free assessment: answer three questions about your business, see where you may be losing customers and a suggested first fix, then choose whether to send it to Aksen Labs.',
 };
 export default async function OpportunityPage({
   searchParams,
@@ -32,26 +32,28 @@ export default async function OpportunityPage({
       <main id="main-content">
         <section className="agency-contact-section agency-container opening-contact">
           <Reveal className="agency-contact-copy">
-            <p className="agency-eyebrow">DISCUSS YOUR BUSINESS</p>
-            <h1>What would you like your business to do better?</h1>
+            <p className="agency-eyebrow">FREE ASSESSMENT</p>
+            <h1>Where are you losing customers?</h1>
             <p>
-              Choose the goals, markets and tools that fit your business. Add
-              one real example if you like. You’ll get a suggested starting
-              point, then decide whether to send it to our team.
+              Tell us a little about your business and where things go wrong.
+              Add one real example if you like. You’ll get a suggested first
+              fix, then decide whether to send it to us.
             </p>
             <div className="agency-contact-note">
-              <strong>You don’t need a technical brief.</strong>
+              <strong>Not sure where the leak is?</strong>
               <p>
-                A new website, a better buying experience, connected operations
-                or a product idea. Start wherever you are.
+                That is normal. People cannot find you, messages go unanswered,
+                orders get mixed up, or you cannot tell what is working. Start
+                with whichever sounds closest.
               </p>
             </div>
             <div className="agency-contact-note">
-              <strong>What happens after you send an enquiry?</strong>
+              <strong>What happens after you send it?</strong>
               <p>
-                Our team reviews your answers and uses your email to discuss the
-                scope and next steps. The assessment is free, and sending an
-                enquiry does not commit you to any project.
+                We look at your business from the buyer’s side and reply by
+                email with what we found and where we would start. The
+                assessment is free, and sending it does not commit you to
+                anything.
               </p>
             </div>
             <div className="agency-contact-note">
@@ -66,9 +68,9 @@ export default async function OpportunityPage({
             <div className="contact-opening-signoff">
               <ArrowUpRight strokeWidth={0.8} />
               <span>
-                YOUR GOAL.
+                YOUR BIGGEST LEAK.
                 <br />
-                A PRACTICAL STARTING POINT.
+                ONE FIX TO START WITH.
               </span>
             </div>
           </Reveal>

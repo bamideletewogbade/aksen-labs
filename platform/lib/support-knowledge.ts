@@ -1,6 +1,11 @@
-import { agencyDescription, services, approach } from './agency-content';
+import {
+  agencyDescription,
+  journey,
+  services,
+  approach,
+} from './agency-content';
 import { stages, carePlans, pricingGroups, pricingFaqs } from './pricing';
-import { freeTools, products } from './product-catalog';
+import { products } from './product-catalog';
 import { whatsappDisplay } from './contact-channels';
 import { formatPrice, type Price } from './currency';
 
@@ -28,15 +33,17 @@ export const knowledgeVersion = '2026-09-13';
 export function supportArticles(): SupportArticle[] {
   return [
     {
+      // Rewritten 26 Nov 2026: public pages show the work instead of inviting
+      // visitors to test live tools, so the assistant points to See it work.
       id: 'business-agents',
       source:
-        'Written in lib/support-knowledge.ts. The tools themselves are in lib/agent-workbench.ts.',
-      title: 'Free business agents',
-      href: '/business-agents',
+        'Written in lib/support-knowledge.ts. The replay is components/desk-replay.tsx; the screens are components/what-you-get.tsx.',
+      title: 'See it work',
+      href: '/see-it-work',
       keywords:
-        'free agent tools automation opportunity finder service product planner lead magnet business brief',
+        'demo see it work example show how does it work front desk agent tools try test free whatsapp order',
       content:
-        'Visitors can run three AI drafting tools: Automation Opportunity Finder, Service-to-Product Planner and Lead-Magnet Planner. They work from a supplied brief and return a draft for review, with a shared hourly allowance. They do not browse, build software, send messages or execute workflows. The private admin Agent desk has nine assistants and saved drafts. No paid agent subscription is offered.',
+        'The See it work page shows a front desk handling one WhatsApp enquiry from first message to paid order, including passing a discount request to the owner, and the screens a client receives: their shop and admin, one inbox, the order record with the Paystack check, and the monthly page of numbers. It uses a sample shop and sample data. The best way to see it on your own business is the free assessment. No paid agent subscription is offered.',
     },
     {
       id: 'agency',
@@ -44,11 +51,22 @@ export function supportArticles(): SupportArticle[] {
         'agencyDescription in lib/agency-content.ts, plus a note written here.',
       title: 'About Aksen',
       href: '/about',
-      keywords: 'aksen agency ghana nigeria africa location who company',
+      keywords:
+        'aksen agency nigeria ghana africa location who company what do you do',
       content:
         agencyDescription +
-        ' Ghana is our base, not a restriction to Ghana-only clients. Other markets depend on project fit and delivery arrangements. No other office locations are confirmed.',
+        // The founder asked on 26 November 2026 that the city not be named
+        // publicly, so the assistant names countries served and no base.
+        ' We work with businesses in Nigeria and Ghana; other markets depend on project fit and delivery arrangements. No office address or city is published, so do not name one.',
     },
+    ...journey.map((stage) => ({
+      id: `journey-${stage.id}`,
+      title: stage.name,
+      href: `/solutions#${stage.id}`,
+      source: 'journey in lib/agency-content.ts, one entry per stage.',
+      keywords: `${stage.name} ${stage.question} ${stage.covers.join(' ')}`,
+      content: `${stage.name}: ${stage.question} What we look after: ${stage.covers.join('; ')}. A person still decides: ${stage.decide} A typical leak (illustrative, not a client): ${stage.leak}`,
+    })),
     ...services.map((s) => ({
       id: s.id,
       title: s.title,
@@ -74,7 +92,7 @@ export function supportArticles(): SupportArticle[] {
       id: 'process',
       source: 'approach in lib/agency-content.ts.',
       title: 'How we work',
-      href: '/how-it-works',
+      href: '/pricing#how',
       keywords:
         'process start work build launch discovery scope timeline kickoff approach consultation',
       content: approach
@@ -85,7 +103,7 @@ export function supportArticles(): SupportArticle[] {
       id: 'catalog',
       source: 'products and freeTools in lib/product-catalog.ts.',
       title: 'Aksen products',
-      href: '/products',
+      href: '/see-it-work',
       keywords:
         // "cv forge" and "folio" stay: the product answered to both before it
         // opened as Aksen Careers, and anyone who saw it then will ask by the
@@ -102,11 +120,8 @@ export function supportArticles(): SupportArticle[] {
                 )}. ${p.limits || ''} ${p.href ? `Page: ${p.href}` : 'No public address yet; it cannot be used from this site.'}`,
           )
           .join('\n') +
-        '\nFree to use here now: ' +
-        freeTools
-          .map((t) => `${t.name} (${t.status}) at ${t.href}`)
-          .join('; ') +
-        '.\nThese agency service prices are not product subscriptions. No public paid launch or guaranteed ATS score or hiring outcome is established.',
+        '\nTo see the client work, use the See it work page.' +
+        '\nThese agency service prices are not product subscriptions. No public paid launch or guaranteed ATS score or hiring outcome is established.',
     },
     {
       id: 'examples',
@@ -133,8 +148,8 @@ export function supportArticles(): SupportArticle[] {
       id: 'demos',
       source:
         'Written in lib/support-knowledge.ts. The scenarios are supportScenarios, lower in the same file.',
-      title: 'Try a support demonstration',
-      href: '/support-demo',
+      title: 'How a front desk works',
+      href: '/see-it-work',
       keywords:
         'demo demonstrate whatsapp chatbot agent assistant automate voice test',
       content:
@@ -220,5 +235,5 @@ export function supportFallback(articles: SupportArticle[]) {
     return `The assessment is free for every business: we find where orders, customers or time are slipping and suggest the smallest fix worth doing. We talk about money only if a build would help. Builds start at ${cedis(stages[1].price).replace(/^From /, '')}; monthly care starts at ${cedis(stages[2].price).replace(/^From /, '')}. All figures are in Ghana cedis, the currency of the contract. Scope, payment milestones, included support and dates are agreed in the proposal. Use the pricing page for the full ranges and exclusions.`;
   if (article?.id === 'catalog')
     return 'Aksen Careers, which was called CV Forge before it opened, is our own job search product. It builds or reviews a CV, finds roles, prepares each application against the real advert and records what happened next, and it only sends an application you have approved. It is open to anyone and free while we build it, searching needs no account, and it runs on its own address rather than on this site. The free business agents work here now with no account, and the order, support and workspace demonstrations use fictional businesses. None of these has a subscription price, and no paid plan is published.';
-  return 'Aksen builds websites and online shops, connects business systems, creates useful reports and develops digital products. We are based in Ghana and welcome suitable projects across Africa and beyond. Describe what you want to improve, try a business agent or send an enquiry to discuss the work.';
+  return 'Aksen looks after how customers find you, reach you and buy from you: your online presence, your enquiries and your orders, plus a monthly page of numbers. We start with the one place you lose the most customers. We work with businesses in Nigeria, Ghana and beyond. Tell us where you think you lose customers, or start the free assessment.';
 }

@@ -12,7 +12,6 @@ import {
   stages,
   pricingFaqs,
   pricingEnquiryHref,
-  startingPoints,
 } from '@/lib/pricing';
 import {
   formatPrice,
@@ -23,9 +22,9 @@ import {
 import { requestCurrency } from '@/lib/request-currency';
 import { CurrencyPicker } from '@/components/currency-picker';
 export const metadata: Metadata = {
-  title: 'Pricing | Aksen Labs',
+  title: 'Pricing and how it works | Aksen Labs',
   description:
-    'Indicative pricing in Ghana cedis, Nigerian naira or US dollars for websites, workflow automation, reporting and managed operations. Assess, build, operate — with a fixed quotation after scoping.',
+    'How it works, with the price beside each step: find the leak (free), fix it at a fixed price, then look after it monthly. Indicative figures in naira, cedis or US dollars.',
 };
 export default async function PricingPage() {
   // Resolved on the server from a stated choice or the country Cloudflare
@@ -99,6 +98,24 @@ export default async function PricingPage() {
               </>
             )}
           </p>
+        </section>
+        {/* The Approach page merged in here on 26 Nov 2026. The steps were the
+            same three stages told twice, once without the prices. */}
+        <section id="how" className="agency-container pricing-how">
+          <Reveal className="refresh-section-heading">
+            <div>
+              <p className="agency-eyebrow">HOW IT WORKS</p>
+              <h2>
+                Start with one leak.
+                <br />
+                <em>Then the rest.</em>
+              </h2>
+            </div>
+            <p>
+              Each step has its price beside it. You can stop after any of them,
+              and nothing is built before you have agreed it in writing.
+            </p>
+          </Reveal>
         </section>
         <section id="stages" className="agency-container pricing-stages">
           {stages.map((stage, index) => (
@@ -253,28 +270,9 @@ export default async function PricingPage() {
             </div>
           </Reveal>
         </section>
-        {/* The data and styling for this list already existed but nothing
-            rendered it, so the page listed what things cost without ever saying
-            which one a given reader should start with. */}
-        <section className="agency-container refresh-section pricing-start">
-          <div className="refresh-section-heading">
-            <h2>Most people arrive knowing the problem, not the product.</h2>
-            <p>
-              Find the line that sounds like your situation and it will point
-              you at the right first step.
-            </p>
-          </div>
-          <ul className="pricing-start-list">
-            {startingPoints.map((point) => (
-              <li key={point.need}>
-                <p>{point.need}</p>
-                <Link className="agency-text-link" href={point.href}>
-                  {point.step} <ArrowUpRight size={16} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* A "find the line that sounds like you" list sat here until 26 Nov
+            2026. The free assessment does that job, so the page now sends
+            people there instead of offering a second, smaller version of it. */}
         <section
           id="pricing-questions"
           className="agency-container refresh-section pricing-faq"

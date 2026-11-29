@@ -6,14 +6,13 @@ import {
   ArrowUpRight,
   FileText,
   Layers,
-  ScanText,
-  BookOpen,
+  MessageSquare,
+  Store,
 } from 'lucide-react';
 import { Reveal } from './agency-motion';
 import { stages } from '@/lib/pricing';
 import { formatPrice, type Currency } from '@/lib/currency';
-import { freeTools, products } from '@/lib/product-catalog';
-import { agentCatalog } from '@/lib/agent-catalog';
+import { freeTools } from '@/lib/product-catalog';
 import { ideaStatuses } from '@/lib/feedback-board';
 type Opening =
   | 'services'
@@ -111,28 +110,28 @@ function OpeningArt({
         </figure>
       </div>
     );
-  // The opening used to float two cards, one of them naming a product nobody can
-  // open yet. The page is three tabs, so the opening is now a contents list for
-  // them: what is on the page, how much of it, and which tab holds it. The counts
-  // come from the same catalogues the panels render, so they cannot drift.
+  // A contents list for the page beneath it: what is there and how much of it.
+  // Since 26 Nov 2026 the page is /see-it-work (the products tabs merged into
+  // it), so the three rows are its three sections. Counts come from the same
+  // catalogue the page renders, so they cannot drift.
   if (variant === 'products')
     return (
       <ul className="opening-products-art" aria-hidden="true">
         {[
           {
+            icon: MessageSquare,
+            name: 'Talk to a front desk',
+            note: 'LIVE · FICTIONAL SHOP',
+          },
+          {
             icon: Layers,
-            name: 'Free tools',
-            note: `${freeTools.length} · USE THEM HERE`,
+            name: 'Free tools & demos',
+            note: `${freeTools.length} · NO ACCOUNT`,
           },
           {
-            icon: BookOpen,
-            name: 'AI in practice',
-            note: `${agentCatalog.length} WORKED EXAMPLES`,
-          },
-          {
-            icon: ScanText,
-            name: 'Our products',
-            note: `${products.length} · BUILT AND RUN BY US`,
+            icon: Store,
+            name: 'Your sector',
+            note: 'SHOPS · HOTELS · SCHOOLS',
           },
         ].map((row, index) => (
           <li key={row.name}>

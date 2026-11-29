@@ -82,7 +82,7 @@ export function acknowledgementMessage(lead: LeadNotice) {
     'message and it will reach the same place.',
     '',
     'Aksen Labs',
-    'Digital transformation for African businesses. Based in Ghana.',
+    'Found. Trusted. Chosen.',
   ].join('\n');
 }
 
@@ -122,7 +122,7 @@ export function agentDraftMessage(input: {
     'this message and a person will read it.',
     '',
     'Aksen Labs',
-    'Websites, business systems and AI. Based in Ghana.',
+    'Found. Trusted. Chosen.',
   ].join('\n');
 }
 

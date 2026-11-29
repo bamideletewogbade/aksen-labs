@@ -4,12 +4,17 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 
 /**
- * Interactive 4-step walkthrough across three real business workflows:
- * Online Shop, Hotel & Stays, and EduConsult & Schools.
+ * Interactive 4-step walkthrough across four sample businesses, one for each
+ * sector named under the homepage hero: shops, hotels, schools and
+ * edu-consultancies, and service businesses (added 26 Nov 2026).
  *
  * Visitors pick the workflow closest to their business, then step through it
  * with numbered tabs and explicit Back / Next buttons to see the WhatsApp
  * conversation and Admin record update side by side.
+ *
+ * Every example obeys the rule the company turns on: the desk answers from
+ * approved prices and takes details and deposits, but a person confirms
+ * anything it cannot know, such as a free room or a crew's arrival time.
  */
 
 type Actor = 'agent' | 'you';
@@ -50,7 +55,7 @@ interface WorkflowPreset {
 const workflows: WorkflowPreset[] = [
   {
     id: 'shop',
-    label: 'Online shop',
+    label: 'Shops & retail',
     channelMeta: 'Sample shop number',
     senderName: 'Tunde (Customer)',
     adminTitle: 'YOUR SHOP ADMIN',
@@ -89,7 +94,7 @@ const workflows: WorkflowPreset[] = [
         actor: 'you',
         shortTitle: 'You pack & send',
         summary:
-          'You wake up to a complete, paid order in your admin. Your only job is to pack it and hand it to the rider.',
+          'You wake up to a complete, paid order in your admin. You pack it and hand it to the rider.',
         statusTitle: 'Packed & dispatched by you at 7:30 AM',
       },
     ],
@@ -150,7 +155,7 @@ const workflows: WorkflowPreset[] = [
   },
   {
     id: 'hotel',
-    label: 'Hotel & stays',
+    label: 'Hotels & stays',
     channelMeta: 'Sample hotel front desk',
     senderName: 'Chidinma (Guest)',
     adminTitle: 'YOUR FRONT DESK ADMIN',
@@ -162,8 +167,8 @@ const workflows: WorkflowPreset[] = [
         actor: 'agent',
         shortTitle: 'Room enquiry',
         summary:
-          'A guest asks about weekend rooms late at night. Your desk answers immediately with your approved room rates and breakfast terms.',
-        statusTitle: 'Desk shared live rates & availability',
+          'A guest asks about weekend rooms late at night. Your desk answers immediately with your approved room rates and breakfast terms, and takes the dates for reception.',
+        statusTitle: 'Desk shared your approved rates',
       },
       {
         number: '02',
@@ -171,26 +176,26 @@ const workflows: WorkflowPreset[] = [
         actor: 'agent',
         shortTitle: 'Dates & deposit',
         summary:
-          'Your desk captures guest name, check-in dates, airport pickup and sends a Paystack deposit link to hold the room.',
-        statusTitle: 'Booking drafted · Deposit link sent',
+          'Your desk captures guest name, check-in dates and airport pickup, and sends a Paystack deposit link.',
+        statusTitle: 'Request drafted · Deposit link sent',
       },
       {
         number: '03',
         time: '10:18 PM',
         actor: 'agent',
-        shortTitle: 'Deposit confirmed',
+        shortTitle: 'Deposit received',
         summary:
-          'Paystack verifies the deposit automatically and logs the confirmed reservation onto the front-desk schedule.',
-        statusTitle: 'Deposit verified · Room held',
+          'Paystack verifies the deposit automatically. The desk does not promise the room: the request waits for reception, with everything already filled in.',
+        statusTitle: 'Deposit verified · Waiting for reception',
       },
       {
         number: '04',
         time: '8:00 AM',
         actor: 'you',
-        shortTitle: 'Reception welcomes',
+        shortTitle: 'Reception confirms',
         summary:
-          'Your morning shift opens the admin and sees the confirmed room, pickup time and guest number already waiting.',
-        statusTitle: 'Room assigned & driver scheduled by staff',
+          'Your morning shift opens the admin, confirms the room against the real availability and books the driver.',
+        statusTitle: 'Room & driver confirmed by reception',
       },
     ],
     messages: [
@@ -202,7 +207,7 @@ const workflows: WorkflowPreset[] = [
       {
         step: 0,
         from: 'agent',
-        text: 'Good evening. Yes, Executive Double rooms are ₦85,000 per night with breakfast (₦170,000 for 2 nights). Airport pickup is ₦25,000 if needed.',
+        text: 'Good evening. Executive Double rooms are ₦85,000 per night with breakfast (₦170,000 for 2 nights). Airport pickup is ₦25,000 if needed. I can take your details now and reception will confirm the room.',
       },
       {
         step: 1,
@@ -222,12 +227,12 @@ const workflows: WorkflowPreset[] = [
       {
         step: 2,
         from: 'agent',
-        text: 'Deposit confirmed, thank you Chidinma. Your Executive Double and Friday 4 PM pickup are reserved.',
+        text: 'Deposit received, thank you Chidinma. Reception will confirm your room and the Friday 4 PM pickup first thing in the morning.',
       },
       {
         step: 3,
         from: 'agent',
-        text: 'Good morning Chidinma. Reception has assigned your room and your driver will meet you at arrivals at 4 PM.',
+        text: 'Good morning Chidinma, this is reception. Your Executive Double is confirmed and your driver will meet you at arrivals at 4 PM.',
       },
     ],
     fields: [
@@ -248,13 +253,13 @@ const workflows: WorkflowPreset[] = [
       {
         step: 3,
         label: 'Front desk',
-        value: 'Room & driver assigned by morning shift',
+        value: 'Room & driver confirmed by morning shift',
       },
     ],
   },
   {
     id: 'education',
-    label: 'EduConsult & schools',
+    label: 'Schools & edu-consult',
     channelMeta: 'Sample admissions desk',
     senderName: 'Ibrahim (Applicant)',
     adminTitle: 'YOUR ADMISSIONS ADMIN',
@@ -352,6 +357,106 @@ const workflows: WorkflowPreset[] = [
       },
     ],
   },
+  {
+    id: 'service',
+    label: 'Service businesses',
+    channelMeta: 'Sample cleaning service',
+    senderName: 'Amaka (Client)',
+    adminTitle: 'YOUR BOOKINGS ADMIN',
+    recordRef: 'Job #317',
+    steps: [
+      {
+        number: '01',
+        time: '9:20 PM',
+        actor: 'agent',
+        shortTitle: 'Quote request',
+        summary:
+          'A client asks for a deep clean late in the evening. Your desk quotes from your price list and offers the open slots you set.',
+        statusTitle: 'Desk quoted from your price list',
+      },
+      {
+        number: '02',
+        time: '9:23 PM',
+        actor: 'agent',
+        shortTitle: 'Address & deposit',
+        summary:
+          'Your desk collects the address, flat size and preferred slot, writes the job to your admin and sends a Paystack deposit link.',
+        statusTitle: 'Job drafted · Deposit link sent',
+      },
+      {
+        number: '03',
+        time: '9:25 PM',
+        actor: 'agent',
+        shortTitle: 'Deposit received',
+        summary:
+          'Paystack confirms the deposit and the job moves to your schedule as paid. The arrival time is left for your supervisor to set.',
+        statusTitle: 'Deposit verified · Waiting for a crew',
+      },
+      {
+        number: '04',
+        time: '8:00 AM',
+        actor: 'you',
+        shortTitle: 'You assign the crew',
+        summary:
+          'Your supervisor sees the paid job with every detail filled in, assigns a crew and confirms the arrival time.',
+        statusTitle: 'Crew & arrival time set by you',
+      },
+    ],
+    messages: [
+      {
+        step: 0,
+        from: 'customer',
+        text: 'Good evening. How much is a deep clean for a 3-bedroom flat? Are you free this Saturday?',
+      },
+      {
+        step: 0,
+        from: 'agent',
+        text: 'Good evening. A deep clean for a 3-bedroom flat is ₦65,000, with all supplies included. Saturday morning and afternoon are both open.',
+      },
+      {
+        step: 1,
+        from: 'customer',
+        text: 'Morning, please. Amaka Eze, Flat 3, 22 Palm Close, 0806 555 0131.',
+      },
+      {
+        step: 1,
+        from: 'agent',
+        text: 'Thanks, Amaka. Saturday morning, 3-bedroom deep clean, ₦65,000. Here is your link for the ₦20,000 deposit to hold the slot.',
+      },
+      {
+        step: 2,
+        from: 'customer',
+        text: 'Done.',
+      },
+      {
+        step: 2,
+        from: 'agent',
+        text: 'Deposit received, thank you Amaka. Our supervisor will confirm your crew and arrival time first thing tomorrow.',
+      },
+      {
+        step: 3,
+        from: 'agent',
+        text: 'Good morning Amaka. Your crew of 3 will arrive at 9 AM on Saturday and will call 0806 555 0131 when they are close.',
+      },
+    ],
+    fields: [
+      { step: 0, label: 'Service', value: 'Deep clean · 3-bedroom flat' },
+      { step: 0, label: 'Price', value: '₦65,000 (supplies included)' },
+      { step: 1, label: 'Client', value: 'Amaka Eze · 0806 555 0131' },
+      { step: 1, label: 'Address', value: 'Flat 3, 22 Palm Close' },
+      { step: 1, label: 'Slot', value: 'Saturday morning (requested)' },
+      {
+        step: 2,
+        label: 'Deposit',
+        value: '₦20,000 paid · Confirmed by Paystack',
+      },
+      {
+        step: 3,
+        label: 'Crew',
+        value: '3 cleaners · 9:00 AM, set by supervisor',
+      },
+    ],
+  },
 ];
 
 export function HomeFlow() {
@@ -437,7 +542,7 @@ export function HomeFlow() {
                 isOwnerStep ? 'is-you' : 'is-agent'
               }`}
             >
-              {isOwnerStep ? 'YOUR ONLY STEP' : 'HANDLED BY YOUR DESK'}
+              {isOwnerStep ? 'A PERSON DECIDES' : 'HANDLED BY YOUR DESK'}
             </span>
             <p>{current.summary}</p>
           </div>
@@ -492,7 +597,13 @@ export function HomeFlow() {
                 }`}
               >
                 <span className="flow2-bubble-who">
-                  {msg.from === 'customer' ? workflow.senderName : 'Your Desk'}
+                  {/* A message sent on a person's step is from that person,
+                      not the desk: it is where the line shows. */}
+                  {msg.from === 'customer'
+                    ? workflow.senderName
+                    : workflow.steps[msg.step]?.actor === 'you'
+                      ? 'Your team'
+                      : 'Your Desk'}
                 </span>
                 <p>{msg.text}</p>
               </div>
@@ -541,8 +652,8 @@ export function HomeFlow() {
             <strong>{current.statusTitle}</strong>
             <small>
               {isOwnerStep
-                ? 'This is the only moment your team needed to step in.'
-                : 'No manual work needed from your team at this step.'}
+                ? 'Your team steps in here, with the details already gathered.'
+                : 'Handled by your desk, inside the rules you set.'}
             </small>
           </div>
         </div>

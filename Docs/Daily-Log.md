@@ -7,7 +7,7 @@ Append-only. `/today` writes the entry, `/done` closes it. Nothing is edited aft
 | | This week | This month |
 | --- | --- | --- |
 | **Conversations with owners** | 1 | 1 |
-| **Cedis invoiced** | GHS 0 | GHS 0 |
+| **Money invoiced** (naira and cedis, kept separate; naira added 26 Nov 2026) | GHS 0 · ₦ not yet tracked | GHS 0 · ₦ not yet tracked |
 
 **Streak: 1 day.** A day counts when the SELL item was done. Build-only days do not count, however much was built.
 

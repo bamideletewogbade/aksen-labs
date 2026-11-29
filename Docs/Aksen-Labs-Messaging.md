@@ -1,131 +1,144 @@
 # Aksen Labs messaging
 
-Current founder direction recorded 7 September 2026. This document supersedes the company-positioning and geographic restrictions recommended in the September 4 launch strategy and September 5 product review. It does not amend accepted client terms. Exact wording below is recommended copy, ready for review and testing.
+**Updated 26 November 2026 by founder decision.** Aksen Labs now operates from Lagos, Nigeria, and has adopted the identity below. This replaces the 7 September version (category-led, Ghana-based), which stays in git history. It does not amend accepted client terms. The live website still carries the September copy until it is updated; the implementation map at the end lists where.
 
-## Identity and mission
+## Identity
 
-**Category:** Digital transformation agency.
+**What we do, in one line:** Aksen Labs looks after how customers find you, reach you and buy from you.
+
+**How we work:** we start by finding where a business loses the most customers, fix that one thing first at a fixed price, then take on the rest. One team instead of four vendors.
+
+**Where the line is:** AI handles the repetitive work. A person approves anything to do with money, prices or promises. This is how the product behaves, not only how we talk about it.
+
+**Tagline:** Found. Trusted. Chosen.
 
 **Mission:** Help African businesses prosper through the effective use of technology.
 
-**Public promise:** Technology that helps your business grow.
+**Category:** Digital transformation is the market we sell into. It is not how we open. Lead with the customer journey and the owner's own problem.
 
-**AI's role:** AI multiplies the usefulness of people and systems where it improves the business result. It is a capability across the agency's work.
+**Base:** Lagos, Nigeria. We also serve clients in Ghana and are open to businesses elsewhere in Africa and beyond where we can deliver. Do not claim offices, team members, customers or coverage that do not exist.
 
-**Geography:** Ghana is the operating base and a practical market for learning. Aksen is open to qualified businesses in Nigeria, elsewhere in Africa and beyond. Acquisition can focus on particular markets or segments without limiting the parent brand. Do not claim offices, customers or delivery coverage that have not been established.
+**Company and products:** Aksen Labs is the parent company. Client services, the learnwithbishop education branch and vertical products sit underneath it. A named product may use "by Aksen Labs" when it is a real offering. Describe everything by its actual status.
 
-**Company and products:** Aksen Labs is the parent agency. Websites, commerce systems, AI agents, business tools and future named products sit underneath it. A named product may use the endorsement "by Aksen Labs" when it is a real offering. Client systems, internal tools and demonstrations should be described according to their actual status.
+## Why end to end, and why one door
+
+Lagos competitors each sell one piece: a WhatsApp AI agent (Iroko Digital, Elitech Hub, MetroHyp), an AI visibility audit (Devcommx and freelancers), a store app (Bumpa). Meta now gives owners a basic WhatsApp agent for free. A single-feature identity puts Aksen in a price fight with all of them, and the feature gets cheaper every year.
+
+An owner-led business does not want to hire a web developer, a bot vendor and an SEO freelancer and then connect them. Looking after the whole customer journey is the real value, and the monthly retainer is where it pays.
+
+But "we do everything" from a new firm sounds like every agency, and handing a stranger your website, chats, orders and payments is a big leap. So the identity is end to end and the sale is one step: pitch the journey, sell the biggest leak, grow from the first result.
+
+## The customer journey (what we look after)
+
+| Stage | The owner's question | What we do | Capability area |
+|---|---|---|---|
+| **Find you** | Can buyers find us and trust what they see? | Website or shop, Google profile, reviews, what ChatGPT and Google tell buyers about the business | Customer experience and commerce |
+| **Reach you** | Does every enquiry get a proper answer, even at 11pm? | Enquiries answered on WhatsApp and the web from approved information, qualified, handed to the team | Customer experience and commerce; Business systems |
+| **Buy from you** | Do orders get taken properly and paid for? | Orders written down with the details complete, payments checked, records the team can see | Business systems and operations |
+| **Know what's working** | Which of this is earning us money? | A monthly view of what buyers asked, what converted and what to fix next | Data and business insight |
+
+New products and custom applications (the fourth capability area) are for clients who need something that does not exist yet. They are scoped separately and are not the opening offer.
 
 ## Copy for use
 
+### When someone asks "what does Aksen Labs do?"
+
+We look after how customers find you, reach you and buy from you: your online presence, your enquiries, your orders. We start by finding where you're losing the most customers and fixing that first, then take on the rest. AI handles the repetitive work; you approve anything to do with money or promises.
+
+### The 30-second pitch
+
+Most businesses we look at are losing customers somewhere: buyers can't find them online, messages go unanswered at night, or orders get lost in WhatsApp. We find your biggest leak for free, fix it at a fixed price, and show you the numbers every month. When that's working, we take on the next part, so you have one team instead of four vendors.
+
 ### Homepage hero
 
-Descriptor: Digital transformation for African businesses
+Descriptor: For businesses that sell on WhatsApp, Instagram & the web
 
-Headline: Technology that helps your business grow.
+(The founder asked on 26 November 2026 for the city not to show on the homepage hero, the footer or the page metadata. Use the tagline there instead.)
 
-Supporting copy: Aksen Labs helps you improve how your business sells, serves customers and gets work done. We build websites, business systems and digital products, connect your tools, and use AI to help your team do more.
+Headline: More customers from the demand you already have.
 
-Primary action: Discuss your business
+Supporting copy: We look after how customers find you, reach you and buy from you. We start with the one place you're losing the most customers, fix it, and show you the numbers every month.
 
-Secondary action: Explore our services
+Primary action: Find my biggest leak (free)
+
+Secondary action: See how it works
 
 ### One sentence
 
-Aksen Labs is a digital transformation agency helping African businesses grow, serve customers better and run more effectively through technology.
+Aksen Labs looks after how customers find, reach and buy from African businesses, starting with the one place each business loses the most customers.
 
 ### Company profile
 
-Aksen Labs is a Ghana-based digital transformation agency helping African businesses turn technology into practical business progress. We design and build digital experiences, connect business systems and develop products that improve how companies sell, serve customers and operate. Our work brings together strategy, implementation and team adoption, with AI applied where it strengthens the result. Each engagement starts with a business goal and a clear scope, then follows through to a solution people can use.
+Aksen Labs is a Lagos-based company that looks after how customers find a business, reach it and buy from it. We start every engagement with a free assessment that finds where buyers slip away, fix the biggest leak at a fixed price, then take on the rest of the journey: online presence, enquiries, orders and the monthly numbers that show what is working. AI does the repetitive work. The owner and their team approve anything to do with money, prices or promises.
 
 ### Short bio
 
-Digital transformation for African businesses. Websites, business systems and practical AI that help your business grow. Based in Ghana.
+We look after how customers find you, reach you and buy from you. Based in Lagos.
 
-### Founder explanation
+### LinkedIn headline
 
-We look at what a business is trying to achieve and where its current setup is getting in the way. Then we design and implement the right digital solution. That could connect its website, payments and customer records, improve its internal operations, or become a new digital product. AI helps us make those systems and the people using them more effective.
+Aksen Labs · Helping businesses get found, trusted and chosen · Lagos
 
 ### Geographic line
 
-Based in Ghana. Built for African ambition. Open to businesses wherever we can deliver useful results.
+Based in Lagos. Working with businesses in Nigeria, Ghana and beyond, wherever we can deliver.
 
 ### Metadata
 
-Title: Aksen Labs | Digital Transformation for African Businesses
+Title: Aksen Labs | Get found, trusted and chosen
 
-Description: Aksen Labs helps African businesses grow with websites, connected business systems, digital products and practical AI. Based in Ghana, open to clients beyond it.
-
-### What digital transformation means
-
-We improve how your business works through technology: how customers find and buy from you, how your team gets work done, and how you use information to make decisions. We help choose the right changes, implement them and make them part of everyday work.
+Description: Aksen Labs looks after how customers find you, reach you and buy from you. Free assessment, fixed-price fixes, monthly proof.
 
 ### What AI adds
 
-AI can help your team find information, prepare work and respond to customers with less repeated effort. We connect it to the right business information and tools, with clear responsibilities for the decisions that need a person.
-
-## Service architecture
-
-| Service | Buyer explanation | Example scope |
-|---|---|---|
-| Customer experience and commerce | Help customers discover, choose and buy from you | Websites, shops, booking, payments and customer service |
-| Business systems and operations | Connect the information and work your team relies on | Customer records, admin tools, approvals, integrations and automation |
-| Data and business insight | Make performance easier to understand and act on | Data cleanup, reporting, dashboards and decision support |
-| Digital products and new services | Turn a business idea into something people can use | Discovery, prototypes, portals and custom applications |
-
-Strategy, implementation, team adoption and scoped improvement run across the service areas. These are capability groups; agree specific deliverables and specialist dependencies per project. A small project can be a complete first engagement. Full transformation does not mean unlimited scope or every specialty delivered in-house.
+AI answers the repetitive questions, prepares orders and drafts, and keeps the records tidy, at any hour. It does not set prices, take payments or make promises. Your team keeps the relationships and the decisions.
 
 ## The TFS example
 
-Use internally: The Frame Shop proposal shows how Aksen can bring commerce, project enquiries, payments, business records, AI assistance and staff tools together around one business goal.
+Use internally: The Frame Shop shows the journey in one client: three Lagos decor brands, one WhatsApp number, no website. Finding, reaching and buying all leak at once.
 
-Suggested proposal description: For The Frame Shop, Aksen has proposed a connected commerce and operations system that brings product discovery, online orders, project enquiries and team tools together. AI supports customers and staff using the same approved business information.
-
-Status: reviewed files establish a proposal, not acceptance, payment or a delivered result. Do not use TFS as a public success story without confirmation and permission. Current proposal scope includes checkout despite the older discovery brief recommending otherwise. Pricing notes conflict; this messaging document changes no commercial terms.
+Status: a ₦150,000 deposit was founder-reported on 21 November 2026. There is still no signed scope, acceptance or permission to publish. Do not use TFS publicly until the operating brief says otherwise.
 
 ## Public journey implementation map
 
+The site still carries the 7 September copy. These files need the new identity when the website is next updated:
+
 | Local file under platform | Change required |
 |---|---|
-| app/page.tsx | Stable agency hero; broader business journeys; four service areas; AI explanation below the parent promise |
-| app/layout.tsx | Align page title, description, Open Graph and Twitter metadata with the agency category |
-| components/site-chrome.tsx | Lead with service navigation and Discuss your business; add only routes with real destinations |
-| app/solutions/page.tsx | Present all four service areas with concrete outcomes and scoped examples |
-| app/how-it-works/page.tsx | Explain discovery, implementation, adoption and improvement for engagements of different sizes |
-| app/industries/page.tsx | Broaden examples beyond enquiries; label scenarios and proposed work accurately |
-| app/agents/page.tsx and app/agents/[slug]/page.tsx | Keep agents as capability demonstrations within the broader agency |
-| app/agent-mapper/page.tsx and components/standalone-mapper.tsx | Accept ambitions as well as repetitive tasks; include new commerce, systems and product needs |
-| app/api/recommendation/route.ts and lib/workflow-suggestion.ts | Align generated and fallback suggestions; allow recommendations that do not require AI |
-| components/aksen-guide.tsx and app/api/chat/route.ts | Update intro, starter questions, system prompt, response links and all error/unconfigured fallbacks |
+| app/page.tsx | New hero and one-liner; the journey (find, reach, buy, know) as the structure; the WhatsApp order story stays as the worked example |
+| app/layout.tsx | Title, description, Open Graph and Twitter metadata from the Metadata section above |
+| components/site-chrome.tsx | Primary action becomes the free assessment |
+| app/solutions/page.tsx | Group the four capability areas under the journey stages |
+| app/how-it-works/page.tsx | Free assessment, one fixed-price fix, then monthly care and the next stage |
+| app/about and footer | Base is Lagos; Ghana as a served market |
+| components/aksen-guide.tsx and app/api/chat/route.ts | Update intro, system prompt and fallbacks from the guide brief below |
 
-Recommended navigation: Services, Approach, Examples or Work, About, Insights. Use Work with honest project status. Add Products when an independently purchasable offering exists. Do not rename a link to imply capabilities its destination still does not explain.
+Do not rename a link to imply capabilities its destination does not explain.
 
-Intake opener: What would you like your business to do better?
+Intake opener: Where do you think you're losing customers?
 
-Suggested choices: Sell online or improve the buying experience; Serve customers better; Connect internal work and systems; Understand business performance; Develop a new digital product; Help me work out where to start. Include room for another need. Capture country for scoping, not automatic exclusion.
+Suggested choices: People can't find us online; Messages and enquiries go unanswered; Orders get lost or mixed up; We don't know what's working; Something else; Help me work out where to start.
 
 ## Guide knowledge brief
 
-Aksen Labs is a Ghana-based digital transformation agency helping African businesses grow, serve customers better and operate more effectively. Its capability areas are customer experience and commerce, business systems and operations, data and insight, and digital products. AI is used where it improves the work. Begin by understanding the visitor's business goal and existing setup. Suggest a relevant service or a scoping conversation. Do not force every need into an AI agent or a single workflow. Do not invent clients, completed projects, integrations, prices, geographic offices or performance results. TFS is a proposal unless an approved current record establishes otherwise. Treat Nigeria and other countries as possible markets, subject to actual project fit and delivery arrangements.
+Aksen Labs is a Lagos-based company that looks after how customers find a business, reach it and buy from it. It starts with a free assessment that finds the biggest leak, fixes that at a fixed price, then takes on the rest. AI does the repetitive work and a person approves anything involving money, prices or promises. Begin by asking where the visitor thinks they lose customers. Suggest the free assessment or a relevant stage of the journey. Do not force every need into an AI agent. Do not invent clients, completed projects, integrations, prices, offices or results. TFS is not a public example.
 
-Suggested starters: What could Aksen help my business improve? Can you connect our website, payments and operations? We have an idea for a digital product. Where should we start?
+Suggested starters: Where could my business be losing customers? Can you help with WhatsApp orders? What do ChatGPT and Google say about my business? Where should we start?
 
-Unconfigured/error fallback: Aksen helps businesses improve customer experiences, connect operations and build digital products, using AI where it adds value. Explore our services or tell us what you want your business to do better.
-
-Implementation note: this brief is content guidance, not an instruction to change API response schemas without updating their consumers.
+Unconfigured or error fallback: Aksen helps businesses get found, answer every enquiry and take orders properly, starting with the one place they lose the most customers. Tell us where you think that is.
 
 ## Claims and message discipline
 
-- Explain the agency before its tools. Use digital transformation as the category and ordinary business language to explain it.
-- Keep African business prosperity as the mission. Describe business benefits as goals until supported by results.
-- Show technology contributing to growth, customer service, operations and new opportunities as well as time savings.
-- A focused sales offer is a starting point inside the broad agency. It does not become the entire company identity.
-- Describe products by their actual maturity. Avoid presenting an internal dashboard or agent gallery as a complete commercial platform.
-- Distinguish software access, managed support and implementation fees. Do not reuse older TFS rates as current agency policy.
-- Avoid claims such as never misses an order, replaces your staff, guaranteed growth, leading across Africa or a fixed revenue multiplier without evidence.
+- Lead with the customer's problem and the journey, never the technology. "AI" is how we work, not what we sell.
+- Pitch the journey, sell one step. Never open with "we do everything".
+- No customer claims, testimonials, logos or percentages without evidence and written permission.
+- No absolutes: never misses an order, replaces your staff, guaranteed growth, guaranteed AI mentions, leading across Africa.
+- Describe products and tools by their actual maturity. The AI visibility check is currently done by hand as part of the assessment, not a product.
+- Separate implementation fees, monthly care and third-party running costs (Meta message fees, AI usage).
+- No em dashes and no AI-stock phrasing.
 
 ## Validation
 
-Test comprehension with reachable owners in Ghana and Nigeria. Ask what Aksen does, what they would hire it for and what they would do next. Record answers before explaining. Seek recent business problems, buying authority and practical constraints. This validates messaging and offer fit; competitor websites alone cannot do that.
+Test the one-liner with reachable owners in Lagos first, then Ghana. Ask before explaining: what does Aksen do, what would you hire it for, what would you need to see before trusting us. Record answers verbatim in `Docs/Owner-Conversations.md`. If owners describe the problem in different words, the copy changes.
 
-Research basis: research/positioning-2026-09-07. The PDF report contains global and African sources, the current messaging audit, product architecture and market recommendations. No website deployment or client communication was performed in this research task.
+Research basis: research/positioning-2026-09-07 for the September version; competitor scan of Lagos, African and global players on 26 November 2026 (Iroko Digital, Elitech Hub, MetroHyp, AELIONIX, Devcommx, Bumpa, Flowcart, Meta's WhatsApp Business AI).

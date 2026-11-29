@@ -1,8 +1,8 @@
 # Aksen Labs documents
 
-For current company identity and messaging, start with [Aksen Labs Messaging](Aksen-Labs-Messaging.md), recorded from the founder's direction on 7 September 2026.
+For current company identity and messaging, start with [Aksen Labs Messaging](Aksen-Labs-Messaging.md), updated from the founder's decision on 26 November 2026.
 
-Aksen Labs is a full digital transformation agency with an African business prosperity mission. Ghana is the operating base, not a client eligibility restriction. AI, websites, business systems and future products sit within the broader agency.
+Aksen Labs looks after how customers find a business, reach it and buy from it, starting with the one place it loses the most customers. It operates from Lagos, Nigeria, and also serves clients in Ghana and beyond. The mission is still African business prosperity; digital transformation is the market it sells into, not how it introduces itself.
 
 Supporting research: [Positioning and Market Strategy](../research/positioning-2026-09-07/output/pdf/Aksen-Labs-Positioning-and-Market-Strategy.pdf).
 

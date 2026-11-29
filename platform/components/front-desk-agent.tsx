@@ -22,6 +22,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FrontDeskMessage } from '@/app/api/front-desk/route';
 import { frontDeskStarters, shop } from '@/lib/front-desk';
+import { backupReply, type BackupOrder } from '@/lib/front-desk-backup';
 
 type Part = FrontDeskMessage['parts'][number];
 
@@ -147,30 +148,101 @@ function ToolCard({ part }: { part: Part }) {
   }
 }
 
+let localIds = 0;
+const localId = (role: string) =>
+  `local-${role}-${Date.now().toString(36)}-${(localIds += 1)}`;
+
+/** A reply from the backup desk, shaped like one the live agent streams. */
+function backupMessage(text: string, order: BackupOrder): FrontDeskMessage {
+  return {
+    id: localId('assistant'),
+    role: 'assistant',
+    parts: backupReply(text, order) as unknown as FrontDeskMessage['parts'],
+  };
+}
+
+const textOf = (message: FrontDeskMessage) =>
+  message.parts
+    .map((part) => (part.type === 'text' ? part.text : ''))
+    .join(' ')
+    .trim();
+
 export function FrontDeskAgent() {
   const transport = useMemo(
     () =>
       new DefaultChatTransport<FrontDeskMessage>({ api: '/api/front-desk' }),
     [],
   );
-  const { messages, sendMessage, status, error, setMessages } =
-    useChat<FrontDeskMessage>({ transport });
   const [draft, setDraft] = useState('');
+  // Once the live agent has failed, the rest of the visit uses the backup
+  // (lib/front-desk-backup.ts) rather than trying a dead key on every message.
+  const [backup, setBackup] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const order = useRef<BackupOrder>({ lines: [] });
+  const latest = useRef<FrontDeskMessage[]>([]);
   const log = useRef<HTMLDivElement>(null);
-  const busy = status === 'submitted' || status === 'streaming';
+
+  const { messages, sendMessage, status, setMessages, clearError } =
+    useChat<FrontDeskMessage>({
+      transport,
+      // A visitor never sees "could not answer". Whatever failed (no key, an
+      // outage, the hourly cap), the message they sent is answered by the
+      // backup instead, and any half-streamed reply to it is dropped first.
+      // Deferred a tick so the chat has finished recording the failed turn.
+      onError: () => {
+        setBackup(true);
+        window.setTimeout(() => {
+          clearError();
+          const current = latest.current;
+          const lastUser = current.findLastIndex((m) => m.role === 'user');
+          if (lastUser < 0) return;
+          const kept = current.slice(0, lastUser + 1);
+          setMessages([
+            ...kept,
+            backupMessage(textOf(kept[lastUser]), order.current),
+          ]);
+        }, 0);
+      },
+    });
+  const busy = status === 'submitted' || status === 'streaming' || thinking;
 
   // Follow the conversation inside the panel only. Scrolling the page would
-  // pull a reader away from wherever they were reading.
+  // pull a reader away from wherever they were reading. Also keeps `latest`
+  // current for the error handler above, which runs outside render.
   useEffect(() => {
+    latest.current = messages;
     const node = log.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [messages, status]);
+  }, [messages, status, thinking]);
 
   const send = (text: string) => {
     const value = text.trim();
     if (!value || busy) return;
     setDraft('');
-    void sendMessage({ text: value });
+    if (!backup) {
+      void sendMessage({ text: value });
+      return;
+    }
+    const asked: FrontDeskMessage = {
+      id: localId('user'),
+      role: 'user',
+      parts: [{ type: 'text', text: value }],
+    };
+    setMessages((current) => [...current, asked]);
+    // A short pause, so the reply reads as an answer rather than a reflex.
+    setThinking(true);
+    window.setTimeout(() => {
+      setMessages((current) => [
+        ...current,
+        backupMessage(value, order.current),
+      ]);
+      setThinking(false);
+    }, 650);
+  };
+
+  const startAgain = () => {
+    order.current = { lines: [] };
+    setMessages([]);
   };
 
   return (
@@ -178,13 +250,14 @@ export function FrontDeskAgent() {
       <div className="fd-head">
         <div>
           <strong>{shop.name}</strong>
-          <span>Fictional shop · live agent</span>
+          {/* Honest about which desk is answering, without alarming anyone. */}
+          <span>Fictional shop · {backup ? 'demo mode' : 'live agent'}</span>
         </div>
         {messages.length > 0 && (
           <button
             type="button"
             className="fd-reset"
-            onClick={() => setMessages([])}
+            onClick={startAgain}
             disabled={busy}
           >
             <RotateCcw size={14} /> Start again
@@ -229,11 +302,8 @@ export function FrontDeskAgent() {
             )}
           </div>
         ))}
-        {status === 'submitted' && <Working label="Reading your message" />}
-        {error && (
-          <p className="fd-error">
-            The front desk could not answer just now. Try again in a moment.
-          </p>
+        {(status === 'submitted' || thinking) && (
+          <Working label="Reading your message" />
         )}
       </div>
       <form

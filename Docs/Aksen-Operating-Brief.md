@@ -28,7 +28,8 @@ It exists so that the founder and any AI agent working on this business start fr
 | **Category** | Parent company for client services, education and vertical products; digital transformation is the client-services capability |
 | **Mission** | Help African businesses prosper through the effective use of technology |
 | **Public promise** | Technology that helps your business grow |
-| **Base** | Ghana. Open to Nigeria, the rest of Africa and beyond, subject to actual delivery ability |
+| **What we do (identity, adopted 26 November 2026)** | Aksen Labs looks after how customers find you, reach you and buy from you. We start by fixing the one place a business loses the most customers, then take on the rest. Full wording in `Docs/Aksen-Labs-Messaging.md` |
+| **Base** | Lagos, Nigeria, since 26 November 2026. Ghana remains a market (Seth and notjustlines are there). Open to the rest of Africa and beyond, subject to actual delivery ability |
 | **Run by** | Bishop (founder, and currently the entire delivery team) |
 | **Cash collected, reported 10 October 2026** | GHS 2,100 across two client engagements; not an invoiced-revenue or profit calculation |
 | **Cash collected since, reported 21 and 29 November 2026** | ₦270,000 from Ope / The Frame Shop (Lagos): ₦150,000 deposit around 14 November and ₦120,000 balance reported 29 November. No signed scope, so the full agreed fee is not confirmed in writing |
@@ -46,6 +47,8 @@ It exists so that the founder and any AI agent working on this business start fr
 4. **Digital products & new services**: discovery, prototypes, custom applications. Riskiest to sell; fixed price on a new product is where small agencies lose money.
 
 **The first campaign.** One recognisable problem, not four capabilities: *an owner-led business selling on WhatsApp loses orders in the message backlog.* An agent answers, takes the order with the details complete, and writes it where the team can see it. A person keeps price, payment and promises. This is what the homepage now argues, end to end, and what the launch film says in nine lines.
+
+**How the identity and the first campaign fit (26 November 2026).** Aksen is end to end in who it is and narrow in how it gets in. The identity covers the whole customer journey: how customers find a business, reach it and buy from it. The way into each client is one problem, the biggest leak the free assessment finds, fixed at a fixed price. The account grows from there into the next problem and then into a monthly retainer. The WhatsApp order backlog is the default first door for owner-led retail, not the whole company. Do not pitch "we do everything" to a stranger; pitch the journey, sell one step.
 
 **AI's role.** A multiplier across the work, not the company's identity. It prepares, organises and explains. It does not decide.
 
@@ -119,6 +122,8 @@ This is the argument the company turns on, so it has to be true inside our own p
 
 *As at 10 October 2026. Founder report and read-only database/source review.*
 
+**Update, 26 November 2026 (founder decision):** Aksen Labs now operates from Lagos, Nigeria. The Lagos stay noted below became the base. Existing Ghana clients continue to be served from Lagos. Business decisions are the founder's alone; they no longer wait on Kevin's agreement.
+
 **Update, 21 November 2026 (founder report):** Ope / The Frame Shop paid a ₦150,000 deposit around 14 November 2026. It is the first payment from Nigeria and is kept in naira, separate from the GHS 2,100 below. Package, balance and handover date are still to be written down. The founder is in Lagos for an extended stay.
 
 - **Cash collections: GHS 2,100 reported.** Seth / Dinero-Yard: GHS 600 in full; notjustlines: GHS 1,500 collected, balance not yet known. These are service collections, not recurring revenue, profit or an invoice total.
@@ -148,6 +153,8 @@ From the pricing and profitability guide, 10 September.
 | Assess | **Free** for every business, since 28 September 2026 | Finds the bottleneck with the owner, earns the right to quote, stops you quoting blind |
 | Build | From GHS 6,500, quoted *after* assessment | The revenue event |
 | Operate | From GHS 900/mo website care; managed operations GHS 4,000–18,000/mo | The compounding part; the reason the business is worth owning |
+
+**Currency, open since 26 November 2026.** The ladder and the cost floor below are in cedis, written while Aksen was Ghana-based. Lagos work is quoted in naira from the Nigeria kit (`marketing/nigeria-kit/config.mjs`; section 9, 16 September). A naira ladder and a naira cost floor are not set yet; that is the founder's decision. Until then, quote Nigerian clients from the kit and Ghanaian clients from this ladder, and keep the two currencies separate in every record.
 
 **Cost floor.** Placeholder loaded delivery cost **GHS 120/hour** until real timesheets exist. Founder time is a cost even when no salary is drawn.
 
@@ -275,7 +282,7 @@ Written down so it has to be argued with rather than drifted past:
 
 - No new free tools or demonstrations
 
-- No new sectors, no Nigeria expansion
+- No new sectors. (*"No Nigeria expansion" removed 26 November 2026: Aksen now operates from Lagos. The point behind it still holds: one offer, one sector at a time, until the case study exists.*)
 
 - No CV Forge marketing (give it a URL, because it is built and parking it costs nothing, then leave it alone)
 
@@ -319,7 +326,7 @@ The honesty this item was asking for still applies, pointed at a different numbe
 
 | Source | What it holds |
 | --- | --- |
-| Business Alignment doc | Shared record with Kevin: the two readings compared, sourced Ghana market figures, the open wedge decision, and a dated log of what was said against when it shipped. Lives as a document at `claude.ai/code/artifact/31bd5b6c-226c-4e1f-93a4-c8b8b3e3fc19`, not in this repository, because it is edited by two people. 22 September. |
+| Business Alignment doc | **Historical since 26 November 2026; no longer governs decisions.** Shared record with Kevin: the two readings compared, sourced Ghana market figures, the open wedge decision, and a dated log of what was said against when it shipped. Lives as a document at `claude.ai/code/artifact/31bd5b6c-226c-4e1f-93a4-c8b8b3e3fc19`, not in this repository, because it is edited by two people. 22 September. |
 | `Docs/Business-OS.md` | How the business is run daily: the three lanes, the scoreboard, the ledger stages. |
 | `Docs/Revenue-Ledger.md` | Every money-making mechanism, as a pipeline from Noticed to Earning. |
 | `Docs/Queue.md` | Pre-decided daily work, nothing over 25 minutes. |
@@ -344,6 +351,10 @@ Newest first. One line each: what was decided, when, and why.
 
 | Date | Decision |
 | --- | --- |
+| 2026-11-26 | **Public pages show the work; they do not invite visitors to test it.** Founder decision: no live, typeable AI tool on any public page, because anything live can fail in front of a visitor and anything typeable can be pushed toward something we do not offer. See it work is now a self-playing replay (one WhatsApp enquiry becoming a paid order, discount passed to the owner) plus "What you get": the client's screens drawn with sample data. The homepage "Try it yourself" grid and the live desk on /agents are gone; the tool pages stay reachable by direct link only. Deliverable today, per the founder: websites and shops, front desks on WhatsApp and the web, orders with Paystack checks. |
+| 2026-11-26 | **A public demonstration never shows a visitor an error.** When the live front desk on See it work cannot reach its model (missing or expired key, outage, spend cap), a scripted backup answers from the same price list, delivery areas and order rules (`lib/front-desk-backup.ts`), and hands anything else to the owner. The header says "demo mode" so the swap is not hidden. A failing desk is announced on the admin Today screen instead. Also: only the homepage fills the screen; inner-page openings stay at about 60% so the next section shows. |
+| 2026-11-26 | **Aksen Labs operates from Lagos, Nigeria.** The founder's Lagos stay becomes the base; Ghana stays a market with two existing clients. Section 6's "no Nigeria expansion" line removed. Open: the price ladder and cost floor are still in cedis and the scoreboard counted cedis only; the scoreboard now counts money invoiced in naira and cedis, kept separate. A naira ladder is the founder's to set. |
+| 2026-11-26 | **Identity adopted: end to end in who we are, narrow in how we get in.** "Aksen Labs looks after how customers find you, reach you and buy from you. We start by fixing the one place you're losing the most customers, then take on the rest." Chosen over a single-feature identity (WhatsApp bot, AI visibility) because Lagos competitors each sell one piece (Iroko Digital, Elitech Hub, Devcommx, checked 26 November) and Meta now gives a basic WhatsApp agent away free. Messaging doc and the aksen-voice skill rewritten. This closes the 22 September wedge decision by founder decision; decisions no longer wait on Kevin's agreement. The website still carries the September copy until it is updated. |
 | 2026-11-29 | Ope / The Frame Shop paid the ₦120,000 balance, ₦270,000 in total (founder report). Domain theframeshop.com.ng registered for the business and Google Search Console set up; Google reviews in progress. The build is basically done. Recorded in the admin workspace as two receipts on the TFS project. Still not public proof. Next: handover, acceptance in writing, two referrals, then care and the WhatsApp upgrade as a separate agreement. |
 | 2026-11-21 | Ope / The Frame Shop recorded as a paying client on the founder's report of a ₦150,000 deposit (paid around 14 November). TFS moves from proposal to paid delivery. It is still not public proof: no signed scope, acceptance or publication permission. Next: confirm in writing what the deposit covers, the balance and the handover date, and log delivery hours from now. |
 | 2026-09-28 | **The assessment is free for every business.** The aim is to help owners, not to drain their cash before anything is built; money is discussed after the first conversation has found the bottleneck, and only if a fix is worth building. It replaces a paid assessment that this brief priced at GHS 2,500 and the website at GHS 1,500, a mismatch found the same day. Website, support assistant, drafting prompts and templates updated; R-001 and R-008 killed in the ledger; Phase 2 reframed and its exit test left for the founder to set; section 7 item 7 overruled, original kept below. Still to decide: the Nigeria kit's paid Business Check (₦49,900) in `marketing/nigeria-kit/`, not changed because its images are already rendered and may have been shared. |
@@ -368,6 +379,14 @@ Newest first. One line each: what was decided, when, and why.
 ### Superseded text
 
 Kept because a record of what we believed and when is worth more than a tidy document.
+
+**Section 1, Base row. Written 7 September, stopped being true 26 November 2026**, when Aksen moved its base to Lagos:
+
+> Ghana. Open to Nigeria, the rest of Africa and beyond, subject to actual delivery ability
+
+**Section 6, "What is not being done" list. Written 15 September, changed 26 November 2026**:
+
+> No new sectors, no Nigeria expansion
 
 **Section 7, item 8. Written 16 September, stopped being true 22 September**, when the founder's other role ended:
 

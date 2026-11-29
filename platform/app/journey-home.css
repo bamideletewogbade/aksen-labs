@@ -1,0 +1,1518 @@
+/* ==========================================================================
+   Homepage built on the 26 November 2026 identity: the customer journey.
+   jh-  the opening scene and the journey card
+   jt-  one team, not four vendors
+   jw-  how we work (one leak, then the rest)
+   jc-  the closing list of leaks
+   Palette is the site's own: ink #10261d, green #175b3b, lime #c2f576, and
+   the amber #f7c96e the hero desk already used for "comes to you".
+   ========================================================================== */
+
+.jh {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eff3e8;
+  border-bottom: 1px solid #10261d14;
+  min-height: calc(100vh - var(--site-nav-h, 88px));
+  min-height: calc(100svh - var(--site-nav-h, 88px));
+  display: flex;
+  flex-direction: column;
+}
+
+.jh-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 30%, #c2f57640 0%, transparent 50%),
+    radial-gradient(ellipse at 12% 85%, #175b3b14 0%, transparent 46%),
+    linear-gradient(to right, #10261d07 1px, transparent 1px),
+    linear-gradient(to bottom, #10261d07 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    64px 64px,
+    64px 64px;
+  mask-image: radial-gradient(ellipse at 70% 45%, #000 35%, transparent 92%);
+}
+
+.jh-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(20px, 3vh, 36px);
+  padding-top: clamp(28px, 4.5svh, 58px);
+  padding-bottom: clamp(18px, 2.6svh, 30px);
+}
+
+.jh-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+
+.jh-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.jh-eyebrow {
+  color: #175b3b;
+}
+
+.refresh-site .jh-title {
+  font-size: clamp(2.6rem, 4.8vw, 4.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  color: var(--agency-ink);
+  max-width: 13ch;
+}
+
+.jh-title em {
+  color: var(--agency-green);
+  position: relative;
+  white-space: nowrap;
+}
+
+/* A lime underline draws itself under the promise once the headline lands. */
+.jh-title em::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 0.13em;
+  z-index: -1;
+  border-radius: 99px;
+  background: #c2f576;
+  transform-origin: left;
+  animation: jh-underline 0.9s 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes jh-underline {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* `.agency-site p` sets one body size for the site, so paragraphs here that
+   need their own size are scoped one level deeper to outrank it. */
+.refresh-site .jh-lead {
+  max-width: 540px;
+  color: #3a4c42;
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.jh-actions {
+  margin-top: 2px;
+}
+
+.refresh-site .jh-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 4px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+  color: #2d4b3a;
+}
+
+.jh-tagline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.jh-tagline span + span::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: #9ccf55;
+  margin-left: -9px;
+}
+
+/* --- The journey card --------------------------------------------------- */
+
+.jh-stage {
+  min-width: 0;
+}
+
+.jh-card {
+  background: #10261d;
+  color: #f4f6ed;
+  border-radius: 20px;
+  padding: clamp(18px, 2.2vw, 26px);
+  border: 1px solid #ffffff1a;
+  box-shadow:
+    0 24px 54px #10261d24,
+    0 4px 12px #10261d14;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jh-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font:
+    0.68rem/1 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b4cbb9;
+}
+
+.jh-card-brand,
+.jh-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jh-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c2f576;
+  animation: jh-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes jh-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px #c2f57626;
+  }
+  50% {
+    box-shadow: 0 0 0 7px #c2f57612;
+  }
+}
+
+.jh-sample {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffff10;
+  color: #d6e4d8;
+  font-size: 0.64rem;
+}
+
+.jh-replay {
+  appearance: none;
+  border: 1px solid #ffffff1f;
+  background: #ffffff0a;
+  color: #cfe0d2;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.jh-replay:hover {
+  background: #ffffff1a;
+  transform: rotate(-30deg);
+}
+
+/* The rail sits in its own column so the buyer never covers a stage number.
+   Rows are equal, so stage i is at (i + 0.5) / 4 of the track; the rail starts
+   at the first stage and runs to the bottom edge, where the buyer is kept. */
+.jh-track {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(56px, 1fr));
+  gap: 4px;
+  padding-left: 22px;
+}
+
+.jh-line {
+  position: absolute;
+  left: 6px;
+  top: 12.5%;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: #ffffff17;
+}
+
+.jh-line-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(#c2f57666, #c2f576);
+  transform-origin: top;
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.jh-buyer {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  background: #f4f6ed;
+  box-shadow:
+    0 0 0 3px #10261d,
+    0 0 0 5px #c2f57680;
+  transform: translate(-50%, -50%);
+  transition: top 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* At the leak the buyer drifts off the path and fades: a customer lost. */
+.jh-buyer.is-slipping {
+  animation: jh-slip 1.1s cubic-bezier(0.4, 0, 1, 1) forwards;
+  box-shadow:
+    0 0 0 3px #10261d,
+    0 0 0 5px #f7c96e;
+}
+
+@keyframes jh-slip {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-260%, 60%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.jh-step {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px 8px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.jh-step:hover {
+  background: #ffffff08;
+}
+
+.jh-step.is-active {
+  background: #ffffff0d;
+  border-color: #ffffff1c;
+}
+
+.jh-step:focus-visible,
+.jh-replay:focus-visible {
+  outline: 2px solid #c2f576;
+  outline-offset: 2px;
+}
+
+.jh-node {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    600 0.7rem/1 var(--font-geist-mono),
+    monospace;
+  background: #0a1a13;
+  color: #9ab5a0;
+  border: 1px solid #ffffff1f;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.jh-step.is-passed .jh-node {
+  color: #c2f576;
+  border-color: #c2f57655;
+}
+
+.jh-step.is-current .jh-node {
+  color: #f4f6ed;
+  border-color: #f4f6ed;
+}
+
+.jh-step.is-leaking .jh-node {
+  background: #f7c96e;
+  border-color: #f7c96e;
+  color: #10261d;
+  font-size: 0.9rem;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 6px #f7c96e1f;
+}
+
+.jh-step.is-fixed .jh-node {
+  background: #c2f576;
+  border-color: #c2f576;
+  color: #10261d;
+}
+
+.jh-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jh-step-text strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #f4f6ed;
+}
+
+.jh-step-text small {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #a9bfae;
+}
+
+.jh-detail {
+  display: grid;
+  gap: 8px;
+}
+
+.jh-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  opacity: 0.16;
+  transition:
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.45s ease,
+    border-color 0.45s ease;
+}
+
+.jh-row span {
+  font:
+    0.62rem/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jh-row p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+}
+
+.jh-row.is-on {
+  opacity: 1;
+}
+
+.jh-row.is-leak.is-on {
+  background: #f7c96e14;
+  border-color: #f7c96e40;
+}
+
+.jh-row.is-leak span {
+  color: #f7c96e;
+}
+
+.jh-row.is-fix.is-on {
+  background: #c2f57614;
+  border-color: #c2f57640;
+}
+
+.jh-row.is-fix span {
+  color: #c2f576;
+}
+
+.jh-row.is-decide span {
+  color: #b4cbb9;
+}
+
+.refresh-site .jh-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff14;
+  font:
+    0.72rem/1.3 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.04em;
+  color: #c2f576;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+.refresh-site .jh-result.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Foot of the opening scene ------------------------------------------ */
+
+.jh-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 16px;
+  border-top: 1px solid #10261d16;
+}
+
+.jh-facts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font:
+    0.75rem/1.5 var(--font-geist-mono),
+    monospace;
+  color: #3f5548;
+}
+
+.jh-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jh-facts li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--agency-green);
+}
+
+.jh-facts li:first-child {
+  color: #10261d;
+  font-weight: 600;
+}
+
+.jh-facts li:first-child::before {
+  background: #c2f576;
+  box-shadow: 0 0 0 2px #175b3b;
+}
+
+.jh-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  font:
+    0.74rem/1 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #175b3b;
+}
+
+.jh-scroll svg {
+  animation: jh-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes jh-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* --- One team, not four vendors ----------------------------------------- */
+
+.jt-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+
+.jt-usual,
+.jt-aksen {
+  border-radius: 18px;
+  padding: clamp(22px, 2.6vw, 34px);
+  display: flex;
+  flex-direction: column;
+}
+
+.jt-usual {
+  background: #f7f8f4;
+  border: 1.5px dashed #10261d2e;
+}
+
+.jt-usual ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+/* Each vendor sits slightly askew: four pieces that were never lined up. */
+.jt-usual li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #10261d18;
+  transform: rotate(var(--jt-tilt, 0deg));
+  transition: transform 0.3s ease;
+}
+
+.jt-usual li:nth-child(even) {
+  margin-left: 18px;
+}
+
+.jt-usual:hover li {
+  transform: rotate(0deg);
+}
+
+.jt-usual strong {
+  font-size: 1rem;
+  color: #10261d;
+}
+
+.jt-usual li span {
+  font-size: 0.9rem;
+  color: #5b6b61;
+}
+
+.refresh-site .jt-verdict {
+  margin: auto 0 0;
+  padding-top: 22px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.jt-usual .jt-verdict {
+  color: #8a5a12;
+}
+
+.jt-aksen {
+  background: #10261d;
+  color: #f4f6ed;
+}
+
+.jt-aksen .refresh-small-index {
+  color: #c2f576;
+}
+
+.jt-chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  position: relative;
+  flex: 1;
+  align-content: space-between;
+}
+
+/* One unbroken line through all four stages. */
+.jt-chain::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  background: #c2f576;
+}
+
+.jt-chain li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.jt-chain-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jt-chain-text strong {
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.jt-chain-text small {
+  font-size: 0.88rem;
+  color: #a9bfae;
+}
+
+.jt-chain-node {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #c2f576;
+  color: #10261d;
+  font:
+    700 0.72rem/1 var(--font-geist-mono),
+    monospace;
+  box-shadow: 0 0 0 5px #10261d;
+}
+
+.jt-aksen .jt-verdict {
+  color: #d9e6da;
+}
+
+/* --- How we work --------------------------------------------------------- */
+
+.jw-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  counter-reset: none;
+}
+
+.jw-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(22px, 2.4vw, 30px);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #10261d18;
+}
+
+.jw-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jw-step-num {
+  font:
+    500 2.4rem/1 var(--font-geist-mono),
+    monospace;
+  letter-spacing: -0.04em;
+  color: #10261d;
+}
+
+.jw-step-price {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eff3e8;
+  color: #175b3b;
+  font:
+    600 0.68rem/1 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jw-step:first-child .jw-step-price {
+  background: #c2f576;
+  color: #10261d;
+}
+
+/* Four segments, one per journey stage: how much of it this step covers. */
+.jw-meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.jw-meter span {
+  height: 6px;
+  border-radius: 99px;
+  background: #10261d12;
+}
+
+.jw-meter.is-leak .is-lit {
+  background: #f7c96e;
+}
+
+.jw-meter.is-fix .is-lit {
+  background: #175b3b;
+}
+
+.jw-step h3 {
+  font-size: 1.25rem;
+  color: var(--agency-ink);
+}
+
+.jw-step p {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #4b5c52;
+}
+
+/* --- Where the line sits ------------------------------------------------- */
+
+#one-enquiry .refresh-flow-head {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.home-rule-col.is-yours {
+  padding-left: 18px;
+  border-left: 2px solid #c2f576;
+}
+
+/* --- Closing ------------------------------------------------------------- */
+
+.jc-leaks {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 580px;
+}
+
+.jc-leaks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #10261d16;
+  font-size: 0.93rem;
+  color: #24382e;
+}
+
+.jc-leaks li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #f7c96e;
+  box-shadow: 0 0 0 3px #f7c96e33;
+}
+
+/* --- What we do: the homepage's ground, a different idea (a phone) -------- */
+
+.wd-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eff3e8;
+  border-bottom: 1px solid #10261d14;
+  padding-block: clamp(32px, 4.2vw, 60px);
+}
+
+.wd-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+
+/* A longer promise than the homepage's, so a little smaller and wider, and
+   the italic half wraps instead of holding one line. */
+.refresh-site .wd-title {
+  font-size: clamp(2.3rem, 3.6vw, 3.9rem);
+  max-width: none;
+  /* Balanced so a wrapped line never leaves one word on its own. */
+  text-wrap: balance;
+}
+
+@media (max-width: 560px) {
+  .refresh-site .wd-title {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+}
+
+/* Its own line, balanced on its own, so neither half leaves an orphan. */
+.wd-title em {
+  display: block;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.wd-title em::after {
+  content: none;
+}
+
+.refresh-site .wd-hint {
+  margin: 2px 0 0;
+  font:
+    0.74rem/1.5 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.02em;
+  color: #4f6b58;
+}
+
+.wd-hint span {
+  color: #175b3b;
+  margin-right: 4px;
+}
+
+/* --- The phone: an owner's lock screen ----------------------------------- */
+
+.wd-phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.wd-phone {
+  position: relative;
+  width: min(100%, 360px);
+  padding: 14px 12px 16px;
+  border-radius: 44px;
+  background:
+    radial-gradient(ellipse at 30% 0%, #2c5a3f 0%, transparent 60%),
+    radial-gradient(ellipse at 90% 100%, #1f4a33 0%, transparent 55%), #0d1f17;
+  border: 8px solid #0a140f;
+  box-shadow:
+    0 0 0 1px #10261d33,
+    0 30px 60px #10261d33,
+    0 6px 16px #10261d1f;
+  transform: rotate(1.5deg);
+}
+
+.wd-phone-notch {
+  width: 92px;
+  height: 22px;
+  margin: 0 auto 4px;
+  border-radius: 99px;
+  background: #050a07;
+}
+
+.wd-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 12px;
+  color: #eef4ea;
+}
+
+.wd-lock-day {
+  font-size: 0.82rem;
+  color: #c9d9cc;
+}
+
+.wd-lock-time {
+  font-size: 2.7rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.wd-lock-count {
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #ffffff14;
+  font:
+    0.62rem/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c9d9cc;
+}
+
+.wd-notes {
+  display: grid;
+  gap: 8px;
+}
+
+/* Each message drops in like a real notification, oldest first, so the
+   newest lands on top last. --wd-delay is set per message in the page. */
+.wd-note {
+  display: grid;
+  gap: 4px;
+  padding: 11px 13px 10px;
+  border-radius: 18px;
+  background: #f4f6edeb;
+  backdrop-filter: blur(8px);
+  color: #10261d;
+  text-decoration: none;
+  animation: wd-drop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--wd-delay, 0s);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.wd-note:hover,
+.wd-note:focus-visible {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow:
+    0 0 0 2px #c2f576,
+    0 10px 22px #0006;
+}
+
+.wd-note:focus-visible,
+.wd-extra:focus-visible {
+  outline: 2px solid #175b3b;
+  outline-offset: 3px;
+}
+
+@keyframes wd-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wd-note-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  color: #4b5c52;
+}
+
+.wd-note-app {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #10261d;
+  color: #c2f576;
+  flex-shrink: 0;
+}
+
+.wd-note-source {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.66rem;
+}
+
+.wd-note-time {
+  margin-left: auto;
+  font-size: 0.68rem;
+}
+
+.wd-note-source strong {
+  color: #10261d;
+}
+
+.wd-note-text {
+  font-size: 0.86rem;
+  line-height: 1.38;
+  color: #1d3328;
+}
+
+/* Which stage fixes it: the whole point of the phone. */
+.wd-note-fix {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #c2f576;
+  color: #10261d;
+  font:
+    600 0.62rem/1.3 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wd-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #2c4a38;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-bottom: 1px dashed #175b3b66;
+  padding-bottom: 2px;
+}
+
+.wd-extra span {
+  font:
+    600 1rem/1 var(--font-geist-mono),
+    monospace;
+  color: #175b3b;
+}
+
+.wd-extra:hover {
+  color: #10261d;
+  border-bottom-color: #175b3b;
+}
+
+@media (max-width: 560px) {
+  .wd-phone {
+    transform: none;
+    border-radius: 36px;
+  }
+  .wd-lock-time {
+    font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-note {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .wd-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Inner-page openings stay short (26 Nov 2026) -------------------------
+   Only the homepage fills the screen. On an inner page a visitor already knows
+   what they came for, so the opening keeps to about 60% of a laptop screen and
+   the next section always shows beneath it. */
+
+/* What we do: the phone rises from the bottom edge and is cropped by it. */
+.wd-hero-crop {
+  padding-bottom: 0;
+}
+
+.wd-hero-crop .wd-hero-grid {
+  align-items: end;
+}
+
+.wd-hero-crop .jh-copy {
+  align-self: center;
+  padding-bottom: clamp(32px, 4.2vw, 60px);
+}
+
+.wd-hero-crop .jh-copy .wd-extra {
+  align-self: flex-start;
+}
+
+.wd-phone-wrap.is-cropped {
+  max-height: min(565px, 63vh);
+  overflow: hidden;
+  padding-top: 6px;
+  mask-image: linear-gradient(to bottom, #000 74%, transparent);
+}
+
+@media (max-width: 920px) {
+  .wd-phone-wrap.is-cropped {
+    max-height: 520px;
+  }
+}
+
+/* See it work: the replay sets its own fixed height (see-it-work.css). */
+
+/* --- See it work: the live front desk is the opening --------------------- */
+
+.sw-hero-grid {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+}
+
+.sw-desk {
+  min-width: 0;
+}
+
+.sw-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 520px;
+}
+
+.sw-rules > div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffffb3;
+  border: 1px solid #10261d14;
+}
+
+.sw-rules ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.sw-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: #24382e;
+}
+
+.sw-rules-head {
+  font:
+    600 0.66rem/1 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+}
+
+.sw-rules-head.is-can,
+.sw-rules div:first-child svg {
+  color: #175b3b;
+}
+
+.sw-rules-head.is-cannot,
+.sw-rules div:last-child svg {
+  color: #b5502f;
+}
+
+.wd-hint a {
+  color: #175b3b;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 920px) {
+  .sw-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Side by side even on a phone: stacked, they pushed the desk itself, the
+   point of the page, a full screen down. */
+@media (max-width: 480px) {
+  .sw-rules {
+    gap: 8px;
+  }
+  .sw-rules > div {
+    padding: 11px 12px;
+  }
+  .sw-rules ul {
+    gap: 5px;
+  }
+  .sw-rules li {
+    font-size: 0.82rem;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .sw-rules li svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+/* --- Services page, organised by the journey ----------------------------- */
+
+.refresh-site .svc-leak {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fdf6e6;
+  border: 1px solid #f7c96e66;
+  color: #4a3a16;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.svc-leak span {
+  display: block;
+  margin-bottom: 4px;
+  font:
+    600 0.62rem/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a5a12;
+}
+
+/* Each stage: title and leak side by side, then the board and the list of
+   what we look after across the full width. */
+.refresh-capability.wd-stage {
+  grid-template-columns: 1.1fr 1fr;
+  row-gap: 28px;
+  padding-block: 56px;
+}
+
+/* Amber is kept for "You decide" in the steps below, so the leak note here
+   takes a quiet rust instead and the two never read as the same thing. */
+.refresh-site .wd-stage .svc-leak {
+  margin-top: 6px;
+  align-self: start;
+  background: #fbf1ee;
+  border-color: #e8c6bb;
+  color: #4a2a20;
+}
+
+.wd-stage .svc-leak span {
+  color: #a2462e;
+}
+
+.wd-stage .ss,
+.wd-stage-foot {
+  grid-column: 1 / -1;
+}
+
+.wd-stage-foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px 48px;
+  align-items: end;
+}
+
+.wd-stage-foot ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 32px;
+}
+
+.refresh-site .wd-stage-label {
+  margin: 0 0 12px;
+  font:
+    600 0.66rem/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #53635a;
+}
+
+.wd-stage-links {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.refresh-capability .wd-stage-links .agency-text-link {
+  margin-top: 0;
+}
+
+/* --- Stage story: one case in four steps --------------------------------- */
+
+.ss {
+  margin: 0;
+}
+
+.ss-caption {
+  margin-bottom: 12px;
+  font:
+    600 0.66rem/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #53635a;
+}
+
+.ss-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+/* Prefixed to beat the stage checklist's own li rules. */
+.refresh-capability .ss-step {
+  position: relative;
+  display: block;
+  padding: 16px 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #dfe6dc;
+  background: #fff;
+  font-size: 1rem;
+}
+
+.refresh-capability .ss-step.is-you {
+  border-color: #f0d08e;
+  background: #fdf6e6;
+}
+
+.refresh-site .ss-step p {
+  margin: 10px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #10261d;
+}
+
+.ss-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: #eef1ec;
+  color: #53635a;
+}
+
+.is-handled .ss-tag {
+  background: #e4f3e8;
+  color: #175b3b;
+}
+
+.is-you .ss-tag {
+  background: #f7c96e;
+  color: #4a3a16;
+}
+
+.refresh-capability .ss-step svg {
+  color: inherit;
+}
+
+.refresh-capability .ss-step .ss-arrow {
+  position: absolute;
+  top: 50%;
+  right: -23px;
+  translate: 0 -50%;
+  color: #9aa79f;
+}
+
+@media (max-width: 920px) {
+  .ss-steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .refresh-capability .ss-step .ss-arrow {
+    top: auto;
+    bottom: -20px;
+    right: auto;
+    left: 24px;
+    translate: none;
+    rotate: 90deg;
+  }
+  .refresh-capability.wd-stage {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+    padding-block: 36px;
+  }
+  .wd-stage-foot {
+    grid-template-columns: 1fr;
+  }
+  .wd-stage-foot ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-custom {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.svc-custom li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #24382e;
+}
+
+.svc-custom svg {
+  color: var(--agency-green);
+  flex-shrink: 0;
+}
+
+/* --- Pricing: the how-it-works heading above the three priced steps ------- */
+
+.pricing-how {
+  padding-top: clamp(48px, 6vw, 76px);
+  scroll-margin-top: 90px;
+}
+
+.pricing-how .refresh-section-heading {
+  margin-bottom: 0;
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .jh-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 920px) {
+  .jh-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .refresh-site .jh-title {
+    max-width: 16ch;
+  }
+  .jt-compare,
+  .jw-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .refresh-site .jh-title {
+    font-size: clamp(2.3rem, 10vw, 3rem);
+  }
+  .jh-title em {
+    white-space: normal;
+  }
+  .jh-step-text small {
+    font-size: 0.76rem;
+  }
+  .jt-usual li:nth-child(even) {
+    margin-left: 8px;
+  }
+  .jc-leaks {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jh *,
+  .jh *::before,
+  .jh *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .jt-usual li {
+    transition: none;
+  }
+}

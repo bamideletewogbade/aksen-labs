@@ -4,14 +4,14 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 import { Reveal } from '@/components/agency-motion';
 import { AgentDeskGrid } from '@/components/agent-desk-grid';
-import { FrontDeskAgent } from '@/components/front-desk-agent';
+import { DeskReplay } from '@/components/desk-replay';
 import { WhatsAppLink } from '@/components/whatsapp-link';
 import { agentFaq, agentParts, softwareVsAgent } from '@/lib/agent-desks';
 
 export const metadata: Metadata = {
   title: 'Agents | Aksen Labs',
   description:
-    'Aksen Labs builds and runs agents that take work off your week: answering customers, taking orders, chasing paperwork. They work inside your prices and rules and pass you what needs a person. Talk to a live front desk agent.',
+    'Aksen Labs builds and runs agents that take work off your week: answering customers, taking orders, chasing paperwork. They work inside your prices and rules and pass you what needs a person. Watch a front desk handle one order, start to finish.',
 };
 
 /**
@@ -50,7 +50,7 @@ export default function AgentsPage() {
               </p>
               <div className="agency-actions">
                 <Link className="agency-button" href="#try-it">
-                  Talk to a front desk agent <ArrowUpRight size={19} />
+                  Watch a front desk at work <ArrowUpRight size={19} />
                 </Link>
                 <Link className="agency-text-link" href="/agent-mapper">
                   Get the free assessment <ArrowUpRight size={18} />
@@ -62,13 +62,16 @@ export default function AgentsPage() {
 
         <section id="try-it" className="agency-container ag-try">
           <Reveal className="ag-try-copy">
-            <p className="agency-eyebrow">TRY IT. NO ACCOUNT.</p>
-            <h2>A shop’s front desk, live.</h2>
+            {/* A live, typeable desk sat here until 26 Nov 2026. Public pages
+                now show a replay instead: it cannot fail in front of a visitor
+                or be pushed toward something we do not offer. */}
+            <p className="agency-eyebrow">WATCH IT WORK</p>
+            <h2>A shop’s front desk, start to finish.</h2>
             <p>
-              This sample agent runs a skincare shop, and the same front-desk
+              A sample skincare shop on WhatsApp, and the same front-desk
               pattern works for hotels, schools, edu-consultancies and service
-              teams. Ask it what a customer would. Watch what it checks before
-              it answers, and what it passes to the owner instead of deciding.
+              teams. Watch what it checks before it answers, and what it passes
+              to the owner instead of deciding.
             </p>
             <span className="refresh-small-index">IT CAN</span>
             <ul className="ag-checks">
@@ -91,7 +94,7 @@ export default function AgentsPage() {
             </p>
           </Reveal>
           <Reveal delay={60} direction="none">
-            <FrontDeskAgent />
+            <DeskReplay />
           </Reveal>
         </section>
 
@@ -256,7 +259,7 @@ export default function AgentsPage() {
             </p>
             <div className="agency-actions">
               <Link className="agency-button" href="/agent-mapper">
-                Discuss your business <ArrowUpRight size={19} />
+                Find my biggest leak (free) <ArrowUpRight size={19} />
               </Link>
               <WhatsAppLink />
             </div>

@@ -16,7 +16,7 @@ export function SupportChat({
       role: 'assistant',
       content: scenario
         ? 'Try this fictional business example. I can answer from its sample information and show where a person needs to step in. No real orders, payments or bookings are made.'
-        : 'Aksen builds websites, connects business systems and develops digital products. I’m an AI assistant: I can explain our services, prices and process. What would you like your business to do better?',
+        : 'Aksen looks after how customers find you, reach you and buy from you. I’m an AI assistant: I can explain what we do, our prices and how we work. Where do you think your business loses customers?',
     },
   ]);
   const [question, setQuestion] = useState(''),
@@ -214,10 +214,8 @@ export function SupportChat({
           and payment details out of this chat.
         </small>
         <Link href="/agent-mapper">Contact the Aksen team</Link>
-        <Link href={scenario ? '/agent-mapper' : '/support-demo'}>
-          {scenario
-            ? 'Discuss your own support assistant'
-            : 'Try the business demos'}
+        <Link href={scenario ? '/agent-mapper' : '/see-it-work'}>
+          {scenario ? 'Discuss your own support assistant' : 'See it work'}
         </Link>
       </form>
     </div>

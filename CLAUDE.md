@@ -64,7 +64,7 @@ Add `--admin` for the workspace screens; it opens a browser window for you to si
 | `Docs/Revenue-Ledger.md` | Every way this could make money, as a pipeline |
 | `Docs/Daily-Log.md` | Append-only record, streak, the two numbers |
 
-The scoreboard is two numbers: **conversations with owners this week** and **cedis invoiced this month**. Features shipped, tests passing and pages redesigned are not on it, because all three can be at an all-time high in a company that is dying.
+The scoreboard is two numbers: **conversations with owners this week** and **money invoiced this month** (naira and cedis, kept separate). Aksen operates from Lagos, Nigeria, since 26 November 2026; identity and copy are in `Docs/Aksen-Labs-Messaging.md`. Features shipped, tests passing and pages redesigned are not on it, because all three can be at an all-time high in a company that is dying.
 
 ## Current focus
 

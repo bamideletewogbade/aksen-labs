@@ -46,7 +46,7 @@ Two numbers. Everything else is noise until these move.
 
 **Conversations with owners this week.** A conversation is a real exchange with someone who runs a business, in which they described their own problem in their own words. A message that was not replied to is not a conversation. A demo to a friend is not a conversation.
 
-**Cedis invoiced this month.** Invoiced, not promised, not scoped, not discussed.
+**Money invoiced this month.** Invoiced, not promised, not scoped, not discussed. Naira and cedis are counted separately and never converted into one figure. (Was "cedis invoiced" until 26 November 2026, when Aksen moved its base to Lagos.)
 
 If both are zero for three weeks running, the strategy is wrong and no amount of building will fix it. The weekly review is required to say so out loud.
 

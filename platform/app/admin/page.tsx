@@ -11,6 +11,7 @@ import { dailyActions } from '@/lib/daily-work';
 import { todayIso } from '@/lib/pipeline-order';
 import { money } from '@/lib/workspace-rules';
 import { DailyActionList } from '@/components/daily-action-list';
+import { frontDeskHealth } from '@/lib/front-desk-health';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Today | Aksen Workspace' };
@@ -21,6 +22,7 @@ const plural = (count: number, one: string, many: string) =>
 export default async function AdminPage() {
   const user = await getChatGPTUser();
   const today = todayIso();
+  const desk = await frontDeskHealth();
   let data: Awaited<ReturnType<typeof dailyWork>> | null = null;
   try {
     data = await dailyWork(user?.userId ?? '', today);
@@ -92,6 +94,34 @@ export default async function AdminPage() {
           Add an enquiry <ArrowUpRight size={16} />
         </Link>
       </header>
+      {/* Visitors never see the public front desk fail: a backup answers.
+          So a dead AI key is announced here instead, where it gets fixed. */}
+      {desk.state !== 'ok' && (
+        <div className="daily-alert">
+          <strong>
+            {desk.state === 'no-key'
+              ? 'The public front desk has no AI key.'
+              : 'The public front desk cannot reach its AI model.'}
+          </strong>
+          <span>
+            Visitors on See it work are getting the simpler backup answers.
+            Check <code>AI_GATEWAY_API_KEY</code> (or{' '}
+            <code>OPENROUTER_API_KEY</code>) in the site’s settings
+            {desk.state === 'failing'
+              ? `. Last failure ${new Intl.DateTimeFormat('en', {
+                  day: 'numeric',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: 'UTC',
+                }).format(desk.since)} UTC.`
+              : '.'}
+          </span>
+          <Link href="/see-it-work#front-desk" prefetch={false}>
+            Try the desk <ArrowUpRight size={14} />
+          </Link>
+        </div>
+      )}
       {!data ? (
         <div className="empty-admin" role="alert">
           <strong>Your work could not be loaded.</strong>

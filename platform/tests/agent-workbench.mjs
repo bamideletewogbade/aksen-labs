@@ -256,12 +256,10 @@ assert.ok(
     key.startsWith('agent-workbench-owner-a-'),
   ),
 );
-// Somewhere in the site chrome, reachable without knowing the URL. Which group
-// it sits in is a layout decision: the main nav was cut to six on purpose and
-// this moved to the footer, which is fine. Matching the old nav-array entry
-// asserted the shape of that decision rather than the thing that matters, so it
-// failed on a move that broke nothing.
-assert.match(
+// Reversed on 26 Nov 2026 by founder decision: public pages no longer send
+// visitors to live AI tools, because anything live can fail in front of them.
+// The page still exists by direct link, but the site chrome must not link it.
+assert.doesNotMatch(
   fs.readFileSync('components/site-chrome.tsx', 'utf8'),
   /href=(["'])\/business-agents\1|href: '\/business-agents'/,
 );

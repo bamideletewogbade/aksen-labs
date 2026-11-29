@@ -112,44 +112,224 @@ export const services: ServiceItem[] = [
   },
 ];
 
+/**
+ * The customer journey Aksen looks after, from the identity adopted on
+ * 26 November 2026 (Docs/Aksen-Labs-Messaging.md). One list feeds the homepage
+ * hero, the homepage chain and the services page, so the four stages are worded
+ * the same everywhere.
+ *
+ * `leak`, `fix` and `decide` are the sample story the hero plays: a typical
+ * leak, not a client's. `serviceId` points at the capability area that does
+ * most of the work, so the enquiry form can pre-select it.
+ */
+export interface JourneyStage {
+  id: 'find' | 'reach' | 'buy' | 'know';
+  number: string;
+  name: string;
+  question: string;
+  short: string;
+  leak: string;
+  fix: string;
+  decide: string;
+  covers: string[];
+  serviceId: ServiceItem['id'];
+}
+
+export const journey: JourneyStage[] = [
+  {
+    id: 'find',
+    number: '01',
+    name: 'Find you',
+    question: 'Can buyers find you and trust what they see?',
+    short: 'Website or shop, Google profile, reviews, what AI tells buyers',
+    leak: 'A buyer asks ChatGPT for a frame shop in Lekki. Three names come back. Yours is not one of them.',
+    fix: 'Your profiles, reviews and business facts set up so Google and AI assistants can read them.',
+    decide: 'You approve every word that goes public.',
+    covers: [
+      'A website or online shop with an admin you run yourself',
+      'Google Business profile, photos and opening hours kept current',
+      'Asking happy customers for reviews, and replying to them',
+      'Checking what ChatGPT and Google tell buyers about you, and fixing what is wrong',
+    ],
+    serviceId: 'commerce',
+  },
+  {
+    id: 'reach',
+    number: '02',
+    name: 'Reach you',
+    question: 'Does every enquiry get a proper answer?',
+    short: 'Every enquiry answered and handed to your team',
+    leak: 'A WhatsApp message lands at 10:40 PM. By morning the buyer has paid someone else.',
+    fix: 'Enquiries answered from your approved prices at any hour, then handed to your team.',
+    decide: 'Discounts and custom prices come to you.',
+    covers: [
+      'Replies on WhatsApp and your website from your approved prices and policies',
+      'Questions it cannot answer handed to a person, with the full details',
+      'Bookings, viewings and call-backs captured, not lost in a chat',
+      'One inbox your team can see, so nobody answers twice',
+    ],
+    serviceId: 'commerce',
+  },
+  {
+    id: 'buy',
+    number: '03',
+    name: 'Buy from you',
+    question: 'Do orders get taken properly and paid for?',
+    short: 'Orders written down in full, payments checked',
+    leak: 'The order lives in a chat thread. The size is missing and nobody is sure it was paid.',
+    fix: 'Every order written down with the details complete and the payment checked.',
+    decide: 'You confirm delivery dates and anything unusual.',
+    covers: [
+      'Orders recorded with every detail the job needs',
+      'Payment links, with payment checked before anything ships',
+      'Customer records and order history in one place',
+      'Handovers between sales, production and delivery',
+    ],
+    serviceId: 'operations',
+  },
+  {
+    id: 'know',
+    number: '04',
+    name: 'Know what works',
+    question: 'Which of this is earning you money?',
+    short: 'One page of numbers a month, and what to fix next',
+    leak: 'You paid for adverts last month and cannot tell which ones brought a single buyer.',
+    fix: 'One page a month: what buyers asked, what converted and what to fix next.',
+    decide: 'You choose what we fix next.',
+    covers: [
+      'A monthly page: enquiries, orders, where buyers came from',
+      'What buyers asked most, in their own words',
+      'What AI assistants said about you this month',
+      'The next leak worth fixing, with a price before any work',
+    ],
+    serviceId: 'insight',
+  },
+];
+
+/**
+ * One typical case per stage, told in four short steps on What we do
+ * (26 Nov 2026). Each step carries one tag: the customer's moment, something
+ * handled for the owner, or the one thing the owner decides. That is the
+ * "AI prepares, a person decides" rule in words a shop owner reads at a
+ * glance. A first version drew three lanes (automatic, AI desk, you) and the
+ * founder found it confusing: a buyer does not care whether a script or a
+ * model did a step, only whether they have to.
+ *
+ * Keep it honest. What is handled is answering from approved prices, drafting,
+ * writing orders up and Paystack's own checks. Anything that goes public,
+ * bends a price or commits to a date is tagged "You decide".
+ */
+export type StoryWho = 'customer' | 'handled' | 'you';
+
+export const storyTags: Record<StoryWho, string> = {
+  customer: 'Your customer',
+  handled: 'Handled for you',
+  you: 'You decide',
+};
+
+export const stageStories: Record<
+  JourneyStage['id'],
+  { caption: string; steps: { who: StoryWho; text: string }[] }
+> = {
+  find: {
+    caption: 'A 2★ review',
+    steps: [
+      { who: 'customer', text: 'A buyer leaves a 2★ review on Google.' },
+      { who: 'handled', text: 'A calm, honest reply is drafted for you.' },
+      { who: 'you', text: 'You read it, change it if you like, and approve.' },
+      { who: 'handled', text: 'It goes up on your profile.' },
+    ],
+  },
+  reach: {
+    caption: 'A WhatsApp message at 10:40 PM',
+    steps: [
+      { who: 'customer', text: 'Ada asks the price of a frame on WhatsApp.' },
+      {
+        who: 'handled',
+        text: 'She gets an answer from your price list, even at night.',
+      },
+      { who: 'you', text: 'She asks for a discount. That one comes to you.' },
+      {
+        who: 'handled',
+        text: 'Your answer goes back to her and the order is written up.',
+      },
+    ],
+  },
+  buy: {
+    caption: 'One order, from chat to packing',
+    steps: [
+      { who: 'customer', text: 'Tobi says yes to the order.' },
+      {
+        who: 'handled',
+        text: 'The order is written up in full and a Paystack link is sent.',
+      },
+      {
+        who: 'handled',
+        text: 'Paystack confirms the payment. No screenshots to check.',
+      },
+      { who: 'you', text: 'You confirm the delivery date, and it is packed.' },
+    ],
+  },
+  know: {
+    caption: 'The end of the month',
+    steps: [
+      { who: 'customer', text: 'A month of enquiries, orders and adverts.' },
+      {
+        who: 'handled',
+        text: 'Where buyers came from and what they asked, gathered for you.',
+      },
+      {
+        who: 'handled',
+        text: 'One page lands on your phone, with the next leak to fix.',
+      },
+      {
+        who: 'you',
+        text: 'You choose what we fix next, priced before any work.',
+      },
+    ],
+  },
+};
+
 export const approach = [
   {
     number: '01',
-    title: 'Understand',
-    text: 'Start with your goals, your customers and how the business works today.',
-    lead: 'Start with your goals, your customers and how the business works today.',
+    title: 'Find the leak',
+    text: 'A free assessment of your business from the buyer’s side, to find where you lose the most customers.',
+    lead: 'Start with where buyers slip away, not with what we could build.',
     detail:
-      'We examine your customer journeys, team handoffs, current software, and where revenue or time is slipping away. We agree on the high-impact problems worth solving first.',
-    output: 'A clear priority and agreed measures of success.',
+      'We look at your listings, your replies, your order process and what Google and ChatGPT say about you. We agree the one leak worth fixing first, or tell you that nothing is.',
+    output:
+      'Your biggest leak, in plain words, and what fixing it would involve. Free.',
   },
   {
     number: '02',
-    title: 'Design',
-    text: 'Agree what to build, what it costs, the delivery plan and how we will test it.',
-    lead: 'Choose the changes that matter. Agree what to build, connect or improve.',
+    title: 'Agree the fix',
+    text: 'Scope, price and timing written down and agreed before any work starts.',
+    lead: 'One fix, one fixed price, written down.',
     detail:
-      'We map the end-to-end customer and staff experience, select the right technology stack, and define clear milestones. You know exactly what is included, what it depends on, and how we verify it.',
-    output: 'An agreed scope, a design and a plan for delivery.',
+      'We say what is included, what is not, what it depends on and how we will both know it works. You decide whether to go ahead.',
+    output: 'A written scope and a fixed price.',
   },
   {
     number: '03',
-    title: 'Build',
-    text: 'Build the website, system or product and test it with the people who will use it.',
-    lead: 'Bring the experience and systems together, testing the details as we go.',
+    title: 'Build it and prove it',
+    text: 'Build the fix on your own products and prices, and test it with the people who will use it.',
+    lead: 'You see it working on your business before you rely on it.',
     detail:
-      'We engineer websites, configure payments, build database records, and connect internal tools. We integrate AI where it assists with routine work, keeping people firmly in control of critical choices.',
-    output: 'Working software tested against the agreed requirements.',
+      'We build, connect and test, using AI where it takes repetitive work off your team. Anything to do with money, prices or promises stays with a person.',
+    output:
+      'A working fix, tested against what we agreed, and your team shown how to run it.',
   },
   {
     number: '04',
-    title: 'Make it work',
-    text: 'Train your team, launch the agreed solution and put support arrangements in place.',
-    lead: 'Help your team use it, launch with care and learn from real use.',
+    title: 'Look after the rest',
+    text: 'Monthly care, monthly numbers, and the next stage of the journey when you are ready.',
+    lead: 'Once the first fix works, we take on the next one.',
     detail:
-      'Software is only as good as its daily adoption. We train your staff, supervise rollout, monitor live metrics, and establish a clear roadmap for ongoing refinement and support.',
-    output: 'Team guidance, a launch review and agreed support arrangements.',
+      'Every month you get one page: what buyers asked, what converted and what to fix next. When the numbers say it is worth it, we price the next stage before doing any of it.',
+    output: 'A monthly page of numbers and an agreed next step.',
   },
 ];
 
 export const agencyDescription =
-  'Aksen Labs is a Ghana-based digital transformation agency helping African businesses prosper through technology. We build websites and online shops, connect customer records and team workflows, create reports and dashboards, and develop custom digital products. We agree the business goal, scope and price, then build, test and help the team use the solution. AI supports tasks such as organising enquiries, preparing drafts and finding information, with people reviewing important decisions. We welcome projects in Ghana, Nigeria, across Africa and beyond, subject to project fit and delivery arrangements.';
+  'Aksen Labs looks after how customers find a business, reach it and buy from it. We start with a free assessment that finds where a business loses the most customers, fix that one thing at a fixed price, then take on the rest of the journey: online presence, enquiries, orders and a monthly page of numbers that shows what is working. AI does the repetitive work, such as answering routine questions and preparing orders; a person approves anything involving money, prices or promises. We work with businesses in Nigeria, Ghana and beyond, subject to project fit and delivery arrangements.';

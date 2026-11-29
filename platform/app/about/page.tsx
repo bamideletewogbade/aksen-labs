@@ -5,10 +5,14 @@ import { ArrowUpRight } from 'lucide-react';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 import { PageIntro } from '@/components/page-intro';
 import { Reveal } from '@/components/agency-motion';
+import { products } from '@/lib/product-catalog';
+
+const careers = products.find((product) => product.slug === 'aksen-careers');
+
 export const metadata: Metadata = {
   title: 'About Aksen Labs',
   description:
-    'Aksen Labs builds websites with full admin backends, WhatsApp order desks, connected business systems and digital products for growing businesses anywhere.',
+    'Aksen Labs looks after how customers find you, reach you and buy from you, starting with the one place you lose the most customers.',
 };
 export default function AboutPage() {
   return (
@@ -18,36 +22,35 @@ export default function AboutPage() {
         <PageIntro
           variant="about"
           label="ABOUT AKSEN LABS"
-          title={<>Practical websites and systems, built in the open.</>}
-          text="Aksen Labs builds websites with full admin backends, WhatsApp desks and connected business systems for shops, hotels, schools, consultancies and growing teams. You deal directly with the people building your project, and the scope and price are agreed in writing before anything starts."
+          title={<>One team for the whole customer journey.</>}
+          text="Aksen Labs works with shops, hotels, schools, consultancies and service businesses in Nigeria, Ghana and beyond. We start with the one place a business loses the most customers, fix it, and then look after the rest. You deal directly with the person building your project, and scope and price are agreed in writing before anything starts."
           image="agency-founders"
           alt="Two entrepreneurs collaborating in a contemporary design studio"
         />
         <section className="agency-container refresh-section refresh-scope">
           <Reveal>
-            <p className="agency-eyebrow">WHAT GETS IN THE WAY</p>
-            <h2>Most businesses are not held back by their idea.</h2>
+            <p className="agency-eyebrow">WHY WE EXIST</p>
+            <h2>The buyers are already out there. Too many slip away.</h2>
           </Reveal>
           <Reveal delay={60}>
             <p>
-              They are held back by a checkout nobody finishes, information
-              sitting in four places, or one person who is the only one who
-              knows how something works. None of that is interesting, and all of
-              it is expensive.
+              The buyers are already out there asking. They search, they message
+              at night, they try to order. Then they slip away: a listing that
+              says nothing, a message nobody answered, an order lost in a chat
+              thread. None of that is interesting, and all of it is expensive.
             </p>
             <p>
-              The job is working out which of those is actually costing you
-              money, building the fix, and leaving your team able to run it
-              without us. Sometimes that is an online shop with its own admin.
-              Sometimes it is a hotel booking desk, an admissions portal, or
-              shared customer records.
+              Most businesses hire a different person for each piece: a web
+              designer, a chatbot vendor, someone for adverts. Each piece works
+              and nobody owns the result. We look after the whole journey, so
+              there is one team to call and one page of numbers every month.
             </p>
             <Link className="agency-text-link" href="/solutions">
-              Explore our services <ArrowUpRight size={18} />
+              What we look after <ArrowUpRight size={18} />
             </Link>
           </Reveal>
         </section>
-        <section className="refresh-connected">
+        <section className="refresh-connected" id="our-products">
           <div className="agency-container refresh-feature">
             <Reveal className="refresh-feature-image">
               <img
@@ -67,33 +70,61 @@ export default function AboutPage() {
                 the actual advert, and keeping a record of what came of it.
               </p>
               <p>
-                It is open to anyone and free while we build it. Searching needs
-                no account. The free tools on the products page are live right
-                now too.
+                It is open to anyone and free while we build it, and searching
+                needs no account. If you are looking for work rather than
+                customers, start there.
               </p>
-              <Link className="agency-text-link" href="/products">
-                Explore our products <ArrowUpRight size={18} />
-              </Link>
+              {/* Careers lives here, not in the nav, since 26 Nov 2026: it is
+                  for jobseekers, and every nav item speaks to business owners.
+                  Read from the catalogue so the address cannot drift. */}
+              {careers?.href && (
+                <a
+                  className="agency-text-link"
+                  href={careers.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Aksen Careers <ArrowUpRight size={18} />
+                </a>
+              )}
             </Reveal>
           </div>
         </section>
         <section className="agency-container refresh-section refresh-scope">
           <Reveal>
-            <p className="agency-eyebrow">WHERE WE WORK</p>
-            <h2>Remote-first delivery, wherever your business operates.</h2>
+            <p className="agency-eyebrow">WHERE THE LINE IS</p>
+            <h2>AI does the groundwork. A person decides.</h2>
           </Reveal>
           <Reveal delay={60}>
             <p>
-              Whether you run a shop, a hotel, a school, an edu-consultancy or a
-              service team, if we can solve the bottleneck cleanly we can work
-              with you.
+              AI answers the routine questions, prepares orders and keeps the
+              records tidy, at any hour. It does not set a price, take a
+              payment, promise a date or make a deal. Those come to you, with
+              the details already gathered.
             </p>
             <p>
-              Every business has its own habits: which channels customers
-              message on, how bookings or admissions are confirmed, and how
-              people expect to pay. That shapes every build far more than any
-              choice of framework does.
+              That rule is built into the systems we make, not just written in a
+              policy. It is also how we run Aksen itself.
             </p>
+          </Reveal>
+        </section>
+        <section className="refresh-soft-band">
+          <Reveal className="agency-container refresh-section refresh-scope">
+            <div>
+              <p className="agency-eyebrow">WHERE WE WORK</p>
+              <h2>Wherever your buyers are, we can work with you.</h2>
+            </div>
+            <div>
+              <p>
+                We work with businesses in Nigeria and Ghana, and remotely
+                beyond. If we can fix the leak cleanly, we can work with you.
+              </p>
+              <p>
+                Every market has its own habits: which channels buyers message
+                on, how bookings are confirmed and how people expect to pay.
+                That shapes every fix far more than any choice of software.
+              </p>
+            </div>
           </Reveal>
         </section>
       </main>

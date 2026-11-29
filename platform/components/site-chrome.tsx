@@ -6,21 +6,20 @@ import { usePathname } from 'next/navigation';
 import { AksenGuide } from '@/components/aksen-guide';
 import { WhatsAppLink } from '@/components/whatsapp-link';
 import { Reveal } from './agency-motion';
-// Six, down from eight. Two came out because they were not separate questions:
-// "Free tools" pointed at one of the four tools the Products page already
-// listed, and "Industries" led to a single explorer that answers the same
-// question as Services from the other end. Both now live where they belong,
-// which cost the nav nothing and gave each page a reason to exist.
+// Four, down from six on 26 Nov 2026, one per question a buyer asks in order:
+// what is it, does it work, what does it cost, can I trust you.
 //
-// 18 Oct 2026: Agents leads, because it is the answer to "what do you do that
-// software does not". Blog moved to the footer to keep the bar at six; it is
-// read by people who already found us, not by people deciding whether to.
+// What went where. Agents led the bar from 18 Oct as "what we do that software
+// does not", but the identity adopted on 26 Nov says AI is how we work, not
+// what we sell, so agents became the "Reach you" stage of What we do, and the
+// live desk moved to See it work. Products & tools held the demos too, so the
+// two merged there; Aksen Careers, which is for jobseekers, moved to About.
+// Approach was the pricing stages told without prices, so it merged into
+// Pricing. /agents still exists as the deep dive, linked from where it fits.
 const navItems = [
-  { href: '/agents', label: 'Agents' },
-  { href: '/solutions', label: 'Services' },
-  { href: '/products', label: 'Products & tools' },
+  { href: '/solutions', label: 'What we do' },
+  { href: '/see-it-work', label: 'See it work' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/how-it-works', label: 'Approach' },
   { href: '/about', label: 'About' },
 ];
 function Wordmark() {
@@ -129,10 +128,10 @@ export function SiteNav() {
           <Link
             className="agency-nav-cta"
             href="/agent-mapper"
-            aria-label="Discuss your business"
+            aria-label="Find my biggest leak, free"
           >
-            <span className="agency-nav-cta-long">Discuss your business</span>
-            <span className="agency-nav-cta-short">Let’s talk</span>
+            <span className="agency-nav-cta-long">Find my biggest leak</span>
+            <span className="agency-nav-cta-short">Free check</span>
             <ArrowUpRight size={17} />
           </Link>
           <button
@@ -166,7 +165,7 @@ export function SiteNav() {
               </Link>
             ))}
             <Link href="/agent-mapper" onClick={() => setOpen(false)}>
-              <span>↗</span>Discuss your business
+              <span>↗</span>Find my biggest leak (free)
               <ArrowUpRight size={18} />
             </Link>
           </nav>
@@ -188,15 +187,15 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
         {!compact && (
           <Reveal className="refresh-footer-invitation">
             <div>
-              <p className="agency-eyebrow">LET’S DISCUSS YOUR BUSINESS</p>
+              <p className="agency-eyebrow">FREE ASSESSMENT</p>
               <h2>
-                What would you like
+                Where are you
                 <br />
-                your business to <em>do better?</em>
+                <em>losing customers?</em>
               </h2>
             </div>
             <Link href="/agent-mapper" className="refresh-footer-cta">
-              <span>Discuss your business</span>
+              <span>Find my biggest leak</span>
               <ArrowUpRight size={30} />
             </Link>
           </Reveal>
@@ -204,34 +203,31 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
         <Reveal className="refresh-footer-middle" delay={60}>
           <Wordmark />
           <p>
-            Helping African businesses prosper
+            We look after how customers find you,
             <br />
-            through technology.
+            reach you and buy from you.
           </p>
           {/* The board sits here rather than in the main nav, which was cut to
               six on purpose. This group is the "things you can do" list, and
               asking for something is one of them. */}
           <div>
-            <Link href="/agents#try-it">
-              Talk to a front desk agent <ArrowUpRight size={15} />
+            <Link href="/see-it-work">
+              Watch a front desk at work <ArrowUpRight size={15} />
             </Link>
-            <Link href="/business-agents">
-              Try business agents <ArrowUpRight size={15} />
+            <Link href="/see-it-work#what-you-get">
+              The screens you get <ArrowUpRight size={15} />
             </Link>
-            <Link href="/products#ai-examples">
-              AI in practice <ArrowUpRight size={15} />
+            <Link href="/agents">
+              How our front desks work <ArrowUpRight size={15} />
             </Link>
             <Link href="/feedback">
               Ask for a feature <ArrowUpRight size={15} />
-            </Link>
-            <Link href="/workspace-demo">
-              Workspace demo <ArrowUpRight size={15} />
             </Link>
           </div>
         </Reveal>
         <div className="refresh-footer-bottom">
           <span>
-            © {new Date().getFullYear()} Aksen Labs · Based in Ghana
+            © {new Date().getFullYear()} Aksen Labs · Found. Trusted. Chosen.
             <WhatsAppLink className="is-footer" label="WhatsApp" showNumber />
           </span>
           <nav aria-label="Footer navigation">

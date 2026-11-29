@@ -98,7 +98,7 @@ export default async function ArticlePage({
               )}
             </dl>
             <Link className="agency-text-link" href="/agent-mapper">
-              Discuss your business <ArrowUpRight size={16} />
+              Find my biggest leak (free) <ArrowUpRight size={16} />
             </Link>
           </aside>
         </div>

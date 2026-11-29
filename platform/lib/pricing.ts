@@ -34,42 +34,44 @@ export interface CarePlan {
 export const stages: PricingStage[] = [
   {
     number: '01',
-    title: 'Assess',
+    // Titles follow the four-step approach since the Approach page merged into
+    // Pricing on 26 Nov 2026: one story, with the price beside each step.
+    title: 'Find the leak',
     // Free for every business, decided 28 September 2026. The job is to help
     // an owner see where orders, customers or time are slipping, not to charge
     // them for being told. Money comes up after this, and only if a fix is
     // worth building. It was GHS 1,500 before that.
     price: { kind: 'custom', label: 'Free' },
     cadence: 'for every business',
-    text: 'We look at how your business runs today and find where orders, customers or time are slipping. You pay nothing for this. We talk about money only if there is a fix worth building, and if there is not, we say so.',
+    text: 'We look at your business from the buyer’s side: your listings, your replies, your order process and what Google and ChatGPT say about you. You pay nothing for this. If nothing is worth fixing, we say so.',
     includes: [
       'A conversation about how your business works now',
-      'Where orders, leads or time are slipping, and what that costs you',
-      'A written summary with the smallest fix worth doing, including ones you can make yourself',
+      'Where buyers slip away, and what that costs you',
+      'A written summary with the one fix worth doing first, including ones you can make yourself',
     ],
   },
   {
     number: '02',
-    title: 'Build',
+    title: 'Fix it',
     price: { kind: 'from', from: 3000, set: { NGN: { from: 350000 } } },
-    cadence: 'per project',
-    text: 'A defined piece of work with agreed deliverables, acceptance criteria and a named owner on both sides.',
+    cadence: 'per fix',
+    text: 'One fix, at a fixed price agreed in writing. We build it on your own products and prices and show you it working before you rely on it.',
     includes: [
-      'Written quotation after scope is agreed',
+      'Written scope and fixed price before work starts',
       'Payment milestones agreed in your proposal',
       'Review rounds and change process agreed before work starts',
     ],
   },
   {
     number: '03',
-    title: 'Operate',
+    title: 'Look after it',
     price: { kind: 'from', from: 900, set: { NGN: { from: 110000 } } },
     cadence: 'per month',
-    text: 'Someone responsible for the system after launch: monitoring, corrections and a monthly review of whether it still earns its place.',
+    text: 'Someone responsible after launch, and one page of numbers a month: what buyers asked, what converted and what to fix next. When it is worth it, we price the next stage before doing any of it.',
     includes: [
       'Agreed support hours and response targets',
       'Approved model and channel budgets with cost alerts',
-      'Monthly review of usage, quality and outcomes',
+      'A monthly page of numbers and the next leak worth fixing',
     ],
   },
 ];
@@ -312,7 +314,7 @@ export const startingPoints: { need: string; step: string; href: string }[] = [
   {
     need: 'You have a workflow problem but the scope is unclear',
     step: 'Free assessment first',
-    href: '/how-it-works',
+    href: '/pricing#how',
   },
   {
     need: 'You want proof that one workflow can run safely',

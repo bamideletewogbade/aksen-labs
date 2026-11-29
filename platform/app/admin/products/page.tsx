@@ -100,7 +100,7 @@ export default async function AdminPublicSitePage() {
             work, education and focused products share the same operating home.
           </p>
         </div>
-        <Link href="/products" prefetch={false}>
+        <Link href="/about#our-products" prefetch={false}>
           View public catalogue <ArrowUpRight size={16} />
         </Link>
       </header>

@@ -10,6 +10,8 @@ import './page-openings.css';
 import './product-refinement.css';
 import './pricing.css';
 import './immersive-hero.css';
+import './journey-home.css';
+import './see-it-work.css';
 import './product-theatre.css';
 import './response-text.css';
 import './agent-workbench.css';
@@ -29,14 +31,15 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+// Copy from Docs/Aksen-Labs-Messaging.md, identity adopted 26 November 2026.
 export const metadata: Metadata = {
-  title: 'Aksen Labs | Digital Transformation for African Businesses',
+  title: 'Aksen Labs | Get found, trusted and chosen',
   description:
-    'Aksen Labs builds websites, connects business systems and develops digital products for African businesses. Based in Ghana, with practical AI and team support.',
+    'Aksen Labs looks after how customers find you, reach you and buy from you. Free assessment, fixed-price fixes, monthly proof.',
   openGraph: {
-    title: 'Aksen Labs | Technology that helps your business grow',
+    title: 'Aksen Labs | More customers from the demand you already have',
     description:
-      'Digital transformation for African businesses. Strategy, digital experiences, business systems and practical AI.',
+      'We find where your business loses the most customers, fix it at a fixed price, and show you the numbers every month.',
     images: [
       {
         url: '/og.jpg',
@@ -48,9 +51,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aksen Labs | Technology that helps your business grow',
+    title: 'Aksen Labs | More customers from the demand you already have',
     description:
-      'Digital transformation for African businesses. Strategy, digital experiences, business systems and practical AI.',
+      'We find where your business loses the most customers, fix it at a fixed price, and show you the numbers every month.',
     images: ['/og.jpg'],
   },
 };
