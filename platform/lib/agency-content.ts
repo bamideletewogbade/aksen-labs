@@ -142,7 +142,7 @@ export const journey: JourneyStage[] = [
     name: 'Find you',
     question: 'Can buyers find you and trust what they see?',
     short: 'Website or shop, Google profile, reviews, what AI tells buyers',
-    leak: 'A buyer asks ChatGPT for a frame shop in Lekki. Three names come back. Yours is not one of them.',
+    leak: 'A buyer asks ChatGPT for a furniture shop in Lekki. Three names come back. Yours is not one of them.',
     fix: 'Your profiles, reviews and business facts set up so Google and AI assistants can read them.',
     decide: 'You approve every word that goes public.',
     covers: [
@@ -243,7 +243,10 @@ export const stageStories: Record<
   reach: {
     caption: 'A WhatsApp message at 10:40 PM',
     steps: [
-      { who: 'customer', text: 'Ada asks the price of a frame on WhatsApp.' },
+      {
+        who: 'customer',
+        text: 'Ada asks the price of a dining set on WhatsApp.',
+      },
       {
         who: 'handled',
         text: 'She gets an answer from your price list, even at night.',

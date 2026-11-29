@@ -120,7 +120,9 @@ export function InvoiceCheckoutDesk({
   async function handlePaystackCheckout(e: React.FormEvent) {
     e.preventDefault();
     if (!email || !email.includes('@')) {
-      setError('Please provide a valid email address to receive your payment receipt.');
+      setError(
+        'Please provide a valid email address to receive your payment receipt.',
+      );
       return;
     }
 
@@ -139,7 +141,9 @@ export function InvoiceCheckoutDesk({
 
       const data = (await res.json()) as Record<string, any>;
       if (!res.ok || !data.success || !data.authorizationUrl) {
-        throw new Error(data.error || 'Failed to initialize Paystack checkout.');
+        throw new Error(
+          data.error || 'Failed to initialize Paystack checkout.',
+        );
       }
 
       // Redirect directly to Paystack hosted checkout
@@ -178,7 +182,8 @@ export function InvoiceCheckoutDesk({
           <div>
             <strong>Payment Confirmed</strong>
             <span>
-              This invoice has been settled in full. An official receipt has been issued.
+              This invoice has been settled in full. An official receipt has
+              been issued.
             </span>
           </div>
         </div>
@@ -209,11 +214,13 @@ export function InvoiceCheckoutDesk({
                 aksen<span className="agency-wordmark-labs">labs</span>
               </span>
             </Link>
-            <p className="checkout-tagline">Digital Transformation &amp; Connected Systems</p>
+            <p className="checkout-tagline">Found. Trusted. Chosen.</p>
           </div>
 
           <div className="checkout-doc-meta">
-            <span className={`status-pill ${status}`}>{status.toUpperCase()}</span>
+            <span className={`status-pill ${status}`}>
+              {status.toUpperCase()}
+            </span>
             <h2>{invoice.number}</h2>
             <small>
               Issued{' '}
@@ -232,11 +239,15 @@ export function InvoiceCheckoutDesk({
         <div className="checkout-parties">
           <div className="party-block">
             <small>ISSUED BY</small>
-            <p>{invoice.details?.seller || 'Aksen Labs · Accra, Ghana'}</p>
+            {/* The fallback names no city: the base moved from Accra to Lagos
+                on 26 Nov 2026, and the founder asked that the city not be
+                published. An invoice that needs an address carries it in its
+                own seller details. */}
+            <p>{invoice.details?.seller || 'Aksen Labs'}</p>
           </div>
           <div className="party-block">
             <small>BILLED TO</small>
-            <p>{invoice.details?.buyer || 'Client Partner'}</p>
+            <p>{invoice.details?.buyer || 'Client'}</p>
           </div>
         </div>
 
@@ -256,7 +267,9 @@ export function InvoiceCheckoutDesk({
                 <tr key={idx}>
                   <td>{line.description}</td>
                   <td className="num-col">{line.quantity}</td>
-                  <td className="num-col">{money(line.unitMinor, invoice.currency)}</td>
+                  <td className="num-col">
+                    {money(line.unitMinor, invoice.currency)}
+                  </td>
                   <td className="num-col">
                     {money(line.quantity * line.unitMinor, invoice.currency)}
                   </td>
@@ -398,8 +411,8 @@ export function InvoiceCheckoutDesk({
       </div>
 
       <p className="checkout-disclaimer">
-        All online payments are processed through Paystack Ghana under strict bank-grade PCI-DSS
-        Level 1 compliance.
+        Online payments are processed by Paystack. Aksen Labs does not see or
+        store your card details.
       </p>
     </div>
   );

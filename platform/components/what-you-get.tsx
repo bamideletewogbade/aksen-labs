@@ -155,7 +155,7 @@ function OrderScreen() {
       </div>
       <dl>
         {[
-          ['Customer', 'Tunde Bello · 0803 555 0198'],
+          ['Customer', 'Tunde Bello · 0803 ••• ••98'],
           ['Item', '1 × Shea butter, 5 litre'],
           ['Deliver to', '14 Palm Avenue · next day'],
           ['Agreed price', '₦50,000 (approved by you)'],

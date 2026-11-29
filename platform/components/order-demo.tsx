@@ -56,7 +56,9 @@ export function OrderDemo() {
   const [draftRole, setDraftRole] = useState('');
   const [busy, setBusy] = useState(false);
   const [paystackLoading, setPaystackLoading] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'simulation' | 'paystack'>('simulation');
+  const [paymentMethod, setPaymentMethod] = useState<'simulation' | 'paystack'>(
+    'simulation',
+  );
   const [error, setError] = useState('');
   const [requestId, setRequestId] = useState('');
   const [logging, setLogging] = useState('');
@@ -93,7 +95,9 @@ export function OrderDemo() {
         })
         .catch((e) => {
           setError(
-            e instanceof Error ? e.message : 'Failed to verify Paystack payment.',
+            e instanceof Error
+              ? e.message
+              : 'Failed to verify Paystack payment.',
           );
         })
         .finally(() => {
@@ -130,7 +134,7 @@ export function OrderDemo() {
       setStage(next);
       setEvents((current) => [
         ...current,
-        `${labels[next]} — simulated by you.`,
+        `${labels[next]}, simulated by you.`,
       ]);
       setDraft('');
       setError('');
@@ -355,8 +359,8 @@ export function OrderDemo() {
               <dd>
                 {stages.indexOf(stage) >= 3
                   ? paymentMethod === 'paystack'
-                    ? 'Verified — Paystack provider event'
-                    : 'Verified — simulation only'
+                    ? 'Verified by a Paystack provider event'
+                    : 'Verified in simulation only'
                   : 'Unverified'}
               </dd>
             </div>
@@ -368,7 +372,8 @@ export function OrderDemo() {
           {stage === 'accepted' ? (
             <div className="order-paystack-panel">
               <p className="order-notice">
-                A customer claim or screenshot cannot release the order. In a live system, release requires a verified provider event.
+                A customer claim or screenshot cannot release the order. In a
+                live system, release requires a verified provider event.
               </p>
               <div className="order-payment-actions">
                 <button
@@ -394,7 +399,9 @@ export function OrderDemo() {
                 </button>
               </div>
               <p className="order-small">
-                Uses live Paystack test sandbox. Test MTN MoMo numbers (e.g. <code>055 123 4987</code>) or test cards simulate an instant provider webhook without moving real funds.
+                Uses live Paystack test sandbox. Test MTN MoMo numbers (e.g.{' '}
+                <code>055 123 4987</code>) or test cards simulate an instant
+                provider webhook without moving real funds.
               </p>
             </div>
           ) : (

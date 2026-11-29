@@ -1,4 +1,4 @@
-import { formatPrice, type Price } from './currency';
+import type { Price } from './currency';
 import { services, type ServiceItem } from './agency-content';
 
 export interface PricingStage {
@@ -277,11 +277,14 @@ export const carePlans: CarePlan[] = [
       'Incident triage, evaluation, cost and quality review, planned improvements and reporting.',
   },
   {
-    name: 'Transformation partner',
+    // Was "Transformation partner" until 29 Nov 2026. The identity is one team
+    // for the whole customer journey, and "partner" is a word we earn with
+    // proof rather than put on a price list.
+    name: 'The whole journey',
     price: { kind: 'custom', label: 'Custom retainer' },
-    bestFor: 'Several teams and workflows',
+    bestFor: 'Every stage, several teams',
     coverage:
-      'Roadmap, governance, delivery leadership, change management and portfolio review.',
+      'One team looking after how customers find you, reach you and buy from you: a plan for each stage, the work itself, training your people and a monthly review of the lot.',
   },
 ];
 
@@ -300,45 +303,6 @@ export const exclusions = [
   'New requirements after sign-off, which go through written change control first.',
 ];
 
-export const startingPoints: { need: string; step: string; href: string }[] = [
-  {
-    need: 'You are not ready to spend anything yet',
-    step: 'Free business agents',
-    href: '/business-agents',
-  },
-  {
-    need: 'You need a credible presence and better enquiries',
-    step: 'Business or growth website',
-    href: '/solutions#commerce',
-  },
-  {
-    need: 'You have a workflow problem but the scope is unclear',
-    step: 'Free assessment first',
-    href: '/pricing#how',
-  },
-  {
-    need: 'You want proof that one workflow can run safely',
-    step: 'One workflow build',
-    href: '/solutions#operations',
-  },
-  {
-    need: 'You cannot see what is working week to week',
-    step: 'Reporting layer',
-    href: '/solutions#insight',
-  },
-  {
-    need: 'You have an idea for a new digital service',
-    step: 'Prototype and validation',
-    href: '/solutions#products',
-  },
-];
-
-// The build figure appears in these answers and in stages[1]. Written out twice
-// it drifts, which is how the published build price once disagreed with the
-// pricing page. Quoted in cedis deliberately: the answer is about what the
-// contract says, and the contract is in cedis.
-const buildFrom = formatPrice(stages[1].price, 'GHS');
-
 export const pricingFaqs = [
   {
     question: 'Do I have to pay for the assessment?',
@@ -347,7 +311,11 @@ export const pricingFaqs = [
   },
   {
     question: 'When do we talk about money?',
-    answer: `After the assessment, and only if there is something worth building. We then write a quotation for the agreed scope, and you decide. Builds start at ${buildFrom.replace(/^From /, '')}. If the assessment shows nothing worth building, that is where it ends and you owe nothing.`,
+    // No figure here. It used to quote the build price in cedis, which a reader
+    // shown naira or dollars above it read as a second, different price. The
+    // figure lives once, beside "Fix it", in the reader's currency.
+    answer:
+      'After the assessment, and only if there is something worth building. We then write a quotation for the agreed scope, and you decide. Builds start at the "Fix it" figure above. If the assessment shows nothing worth building, that is where it ends and you owe nothing.',
   },
   {
     question: 'What does monthly care actually cover?',
@@ -369,15 +337,18 @@ export const pricingFaqs = [
     answer:
       'The listed service fees exclude applicable taxes and external costs. Your quotation itemises any applicable taxes and separates hosting, licences, model usage and messaging fees, or defines an approved usage allowance. We agree these costs before you commit.',
   },
+  // The free-agents question went on 29 Nov 2026: since the 26 Nov decision,
+  // public pages show the work rather than invite visitors to test tools, and
+  // this answer was the last place still sending people to try one.
   {
-    question: 'What do the free business agents cost?',
+    question: 'Which currency will my contract be in?',
     answer:
-      'Nothing, and there is no account to create. They produce a draft you can read and download. They do not connect to your tools or change anything in your business, so a draft is a starting point for a conversation rather than a trial of paid work. Use one before you decide whether any of the figures on this page are worth discussing.',
+      'Businesses in Nigeria are quoted and invoiced in naira, and businesses in Ghana in cedis. Anywhere else, your proposal states the currency before you sign, and the figure there is the one that binds.',
   },
   {
-    question: 'Are these prices for Aksen Careers or the free tools?',
+    question: 'Are these prices for Aksen Careers?',
     answer:
-      'No. These are agency service budgets, including building custom products for clients. Aksen Careers is our own job search product, open to anyone and free while we build it, with no published subscription price. The business agents and the demonstrations on this site are free and have no subscription either.',
+      'No. These are prices for work on your business, including building custom products for clients. Aksen Careers is our own job search product, open to anyone and free while we build it, with no published subscription price.',
   },
 ];
 

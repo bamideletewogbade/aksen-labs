@@ -61,7 +61,7 @@ const beats: Beat[] = [
   {
     kind: 'customer',
     time: '9:06 PM',
-    text: 'Yes please. Tunde Bello, 0803 555 0198, 14 Palm Avenue. Can you do ₦45,000 if I pay now?',
+    text: 'Yes please. Tunde Bello, 14 Palm Avenue. Can you do ₦45,000 if I pay now?',
   },
   {
     kind: 'card',

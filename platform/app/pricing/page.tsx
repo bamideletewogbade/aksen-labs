@@ -76,18 +76,18 @@ export default async function PricingPage() {
               </>
             ) : pricesAreSet ? (
               <>
-                These are our Nigerian prices, set for that market rather than
-                converted from cedis, so they do not move when the exchange rate
-                does. A contract may still be written in cedis, and we will say
-                so before you sign anything.
+                These are our Nigerian prices, set for this market rather than
+                converted, so they do not move when the exchange rate does.
+                Businesses in Nigeria are quoted and invoiced in naira.
               </>
             ) : (
               <>
-                Converted from Ghana cedis at {CURRENCY_INFO[currency].symbol}
+                Converted from our cedi price list at{' '}
+                {CURRENCY_INFO[currency].symbol}
                 {CURRENCY_INFO[currency].perCedi.toLocaleString('en-US')} to the
                 cedi, set on {ratesReviewed} and rounded. Shown so you can judge
-                the scale of a project; the contract is written in cedis, and
-                the figure there is the one that binds.
+                the scale of a project; your proposal states the currency of the
+                contract, and the figure there is the one that binds.
               </>
             )}
             {!chosen && country && (

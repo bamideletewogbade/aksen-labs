@@ -112,7 +112,7 @@ const workflows: WorkflowPreset[] = [
       {
         step: 1,
         from: 'customer',
-        text: 'Please hold one. Tunde Adeyemi, 14 Admiralty Way, Lekki Phase 1, 0803 555 0198. Tomorrow is fine.',
+        text: 'Please hold one. Tunde Adeyemi, 14 Admiralty Way, Lekki Phase 1. Tomorrow is fine.',
       },
       {
         step: 1,
@@ -132,13 +132,13 @@ const workflows: WorkflowPreset[] = [
       {
         step: 3,
         from: 'agent',
-        text: 'Good morning Tunde. Your shea butter is on its way. The rider will call 0803 555 0198 on arrival.',
+        text: 'Good morning Tunde. Your shea butter is on its way. The rider will call you on arrival.',
       },
     ],
     fields: [
       { step: 0, label: 'Item', value: 'Shea butter, 5 litre tub' },
       { step: 0, label: 'Price', value: '₦48,000' },
-      { step: 1, label: 'Customer', value: 'Tunde Adeyemi · 0803 555 0198' },
+      { step: 1, label: 'Customer', value: 'Tunde Adeyemi · 0803 ••• ••98' },
       {
         step: 1,
         label: 'Deliver to',
@@ -212,7 +212,7 @@ const workflows: WorkflowPreset[] = [
       {
         step: 1,
         from: 'customer',
-        text: 'Great, please add airport pickup. Chidinma Okafor, 0809 555 0142. Landing Friday 4 PM.',
+        text: 'Great, please add airport pickup. Chidinma Okafor. Landing Friday 4 PM.',
       },
       {
         step: 1,
@@ -238,7 +238,7 @@ const workflows: WorkflowPreset[] = [
     fields: [
       { step: 0, label: 'Room', value: 'Executive Double (2 guests)' },
       { step: 0, label: 'Rate', value: '₦85,000 / night (incl. breakfast)' },
-      { step: 1, label: 'Guest', value: 'Chidinma Okafor · 0809 555 0142' },
+      { step: 1, label: 'Guest', value: 'Chidinma Okafor · 0809 ••• ••42' },
       { step: 1, label: 'Stay dates', value: 'Fri – Sun (2 nights)' },
       {
         step: 1,
@@ -416,7 +416,7 @@ const workflows: WorkflowPreset[] = [
       {
         step: 1,
         from: 'customer',
-        text: 'Morning, please. Amaka Eze, Flat 3, 22 Palm Close, 0806 555 0131.',
+        text: 'Morning, please. Amaka Eze, Flat 3, 22 Palm Close.',
       },
       {
         step: 1,
@@ -436,13 +436,13 @@ const workflows: WorkflowPreset[] = [
       {
         step: 3,
         from: 'agent',
-        text: 'Good morning Amaka. Your crew of 3 will arrive at 9 AM on Saturday and will call 0806 555 0131 when they are close.',
+        text: 'Good morning Amaka. Your crew of 3 will arrive at 9 AM on Saturday and will call you when they are close.',
       },
     ],
     fields: [
       { step: 0, label: 'Service', value: 'Deep clean · 3-bedroom flat' },
       { step: 0, label: 'Price', value: '₦65,000 (supplies included)' },
-      { step: 1, label: 'Client', value: 'Amaka Eze · 0806 555 0131' },
+      { step: 1, label: 'Client', value: 'Amaka Eze · 0806 ••• ••31' },
       { step: 1, label: 'Address', value: 'Flat 3, 22 Palm Close' },
       { step: 1, label: 'Slot', value: 'Saturday morning (requested)' },
       {

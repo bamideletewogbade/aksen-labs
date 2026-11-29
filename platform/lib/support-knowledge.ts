@@ -9,8 +9,14 @@ import { products } from './product-catalog';
 import { whatsappDisplay } from './contact-channels';
 import { formatPrice, type Price } from './currency';
 
-/** Every figure the assistant quotes is in cedis. See the pricing entry below. */
+/**
+ * The assistant quotes naira and cedis side by side: Nigerian businesses are
+ * quoted and invoiced in naira, Ghanaian ones in cedis. The naira figures are
+ * the set Nigerian prices from lib/pricing.ts, not a conversion.
+ */
 const cedis = (price: Price) => formatPrice(price, 'GHS');
+const both = (price: Price) =>
+  `${formatPrice(price, 'NGN')} in Nigeria, ${cedis(price)} in Ghana`;
 
 export type SupportArticle = {
   id: string;
@@ -29,7 +35,7 @@ export type SupportArticle = {
    */
   source: string;
 };
-export const knowledgeVersion = '2026-09-13';
+export const knowledgeVersion = '2026-11-29';
 export function supportArticles(): SupportArticle[] {
   return [
     {
@@ -79,14 +85,14 @@ export function supportArticles(): SupportArticle[] {
       id: 'pricing',
       source:
         'stages, pricingGroups, carePlans and pricingFaqs in lib/pricing.ts. The same figures the pricing page renders.',
-      title: 'Service pricing in GHS',
+      title: 'Service pricing in naira and cedis',
       href: '/pricing',
       keywords:
-        'price pricing cost budget fee quote quotation cedi ghs assessment deposit payment care monthly support hours timeline delivery weeks credit refund',
-      // Quoted in cedis whatever the site is displaying. The assistant answers
-      // questions about what we will charge, and the contract is in cedis; the
-      // other currencies are a convenience for reading the page.
-      content: `All figures in Ghana cedis, the currency of the contract. ${stages.map((s) => `${s.title}: ${cedis(s.price)} ${s.cadence}`).join('; ')}. Packages: ${pricingGroups.flatMap((g) => g.packages.map((p) => `${p.name}: ${cedis(p.price)}; ${p.scope}; estimated ${p.timing}`)).join('\n')}. Care: ${carePlans.map((p) => `${p.name}: ${cedis(p.price)}; ${p.coverage}`).join('\n')}. ${pricingFaqs.map((f) => `${f.question} ${f.answer}`).join('\n')}`,
+        'price pricing cost budget fee quote quotation naira ngn cedi ghs assessment deposit payment care monthly support hours timeline delivery weeks credit refund',
+      // Until 29 Nov 2026 this was cedis only, "the currency of the contract".
+      // Since the move to Lagos, Nigerian work is quoted and invoiced in
+      // naira, so a Lagos owner asking the price gets a naira figure.
+      content: `Businesses in Nigeria are quoted and invoiced in naira, businesses in Ghana in cedis; anywhere else the proposal states the currency. Each figure below is given for both. ${stages.map((s) => `${s.title}: ${both(s.price)} ${s.cadence}`).join('; ')}. Packages: ${pricingGroups.flatMap((g) => g.packages.map((p) => `${p.name}: ${both(p.price)}; ${p.scope}; estimated ${p.timing}`)).join('\n')}. Care: ${carePlans.map((p) => `${p.name}: ${both(p.price)}; ${p.coverage}`).join('\n')}. ${pricingFaqs.map((f) => `${f.question} ${f.answer}`).join('\n')}`,
     },
     {
       id: 'process',
@@ -232,8 +238,8 @@ export function supportFallback(articles: SupportArticle[]) {
   if (article?.id === 'pricing')
     // Every figure here is read from the published stages. A hard-coded build
     // price had already fallen out of step with the pricing page once.
-    return `The assessment is free for every business: we find where orders, customers or time are slipping and suggest the smallest fix worth doing. We talk about money only if a build would help. Builds start at ${cedis(stages[1].price).replace(/^From /, '')}; monthly care starts at ${cedis(stages[2].price).replace(/^From /, '')}. All figures are in Ghana cedis, the currency of the contract. Scope, payment milestones, included support and dates are agreed in the proposal. Use the pricing page for the full ranges and exclusions.`;
+    return `The assessment is free for every business: we find where orders, customers or time are slipping and suggest the smallest fix worth doing. We talk about money only if a build would help. Builds start at ${both(stages[1].price).replaceAll('From ', '')}; monthly care starts at ${both(stages[2].price).replaceAll('From ', '')}. Nigerian businesses are quoted and invoiced in naira, Ghanaian ones in cedis. Scope, payment milestones, included support and dates are agreed in the proposal. Use the pricing page for the full ranges and exclusions.`;
   if (article?.id === 'catalog')
-    return 'Aksen Careers, which was called CV Forge before it opened, is our own job search product. It builds or reviews a CV, finds roles, prepares each application against the real advert and records what happened next, and it only sends an application you have approved. It is open to anyone and free while we build it, searching needs no account, and it runs on its own address rather than on this site. The free business agents work here now with no account, and the order, support and workspace demonstrations use fictional businesses. None of these has a subscription price, and no paid plan is published.';
+    return 'Aksen Careers, which was called CV Forge before it opened, is our own job search product. It builds or reviews a CV, finds roles, prepares each application against the real advert and records what happened next, and it only sends an application you have approved. It is open to anyone and free while we build it, searching needs no account, and it runs on its own address rather than on this site. It has no subscription price, and no paid plan is published. To see what Aksen builds for a business, the See it work page shows a front desk handling one enquiry, with sample data.';
   return 'Aksen looks after how customers find you, reach you and buy from you: your online presence, your enquiries and your orders, plus a monthly page of numbers. We start with the one place you lose the most customers. We work with businesses in Nigeria, Ghana and beyond. Tell us where you think you lose customers, or start the free assessment.';
 }

@@ -43,7 +43,9 @@ const notifications: {
     app: 'WhatsApp',
     icon: MessageCircle,
     from: 'Ada',
-    text: 'Hi, is the large frame still available? How much with delivery?',
+    // A dining set, not a frame, since 29 Nov 2026: a frame shop in Lekki read
+    // too much like a real client who has not agreed to be an example.
+    text: 'Hi, is the 6-seater dining set still available? How much with delivery?',
     stage: 'reach',
   },
   {

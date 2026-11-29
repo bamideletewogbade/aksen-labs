@@ -16,7 +16,7 @@ export const editorialPosts = [
   {
     id: 'work',
     slug: 'automate-the-repetition-not-the-judgement',
-    title: 'Where automation helps—and where people matter',
+    title: 'Where automation helps, and where people matter',
     excerpt:
       'A practical way to choose what to automate in an everyday business process.',
     category: 'Business systems',

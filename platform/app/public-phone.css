@@ -1,0 +1,87 @@
+/* ----------------------------------------------------------------------
+   The public site on a phone, 29 November 2026.
+
+   Measured with tests/e2e/public-mobile-review.mjs (a real mobile browser at
+   390px) across the fifteen public pages. Nothing scrolled sideways. What
+   was wrong was in the parts every page shares: footer links 30 to 32px tall
+   in 11.5px type, a footer squeezed into two columns, and a "Why one team"
+   link 14px tall. The drawn phone screens keep their small labels on
+   purpose, since they are pictures of a phone, not text to read.
+
+   Imported last in app/layout.tsx so it wins over the stylesheets before it
+   without !important.
+   ---------------------------------------------------------------------- */
+
+@media screen and (max-width: 640px) {
+  /* ---- footer: one column, rows a thumb can hit ---- */
+  .refresh-footer .refresh-footer-middle {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .refresh-footer .refresh-footer-middle p {
+    font-size: 0.95rem;
+  }
+  .refresh-footer .refresh-footer-middle > div {
+    gap: 0;
+    border-top: 1px solid #ffffff1f;
+  }
+  .refresh-footer .refresh-footer-middle > div a {
+    justify-content: space-between;
+    min-height: 48px;
+    border-bottom: 1px solid #ffffff1f;
+    font-size: 0.95rem;
+  }
+  .refresh-footer .refresh-footer-bottom {
+    gap: 14px;
+    font-size: 0.8rem;
+  }
+  .refresh-footer .refresh-footer-bottom nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 12px;
+    width: 100%;
+  }
+  .refresh-footer .refresh-footer-bottom nav a {
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  /* The logo is the way home from every page. */
+  .agency-site .agency-wordmark {
+    min-height: 44px;
+  }
+
+  /* "Why one team", under the homepage hero. */
+  .jh-scroll {
+    min-height: 44px;
+    font-size: 0.78rem;
+  }
+
+  /* Labels that carry information (a step's price, a section number) at
+     12px at least; under that, a phone held at arm's length loses them. */
+  .jw-step-price,
+  .refresh-small-index {
+    font-size: 0.75rem;
+  }
+
+  /* Fields at 16px, or the phone zooms the page when one is tapped: the
+     free assessment and the feedback board both had fields below that. */
+  .agency-site
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='hidden']
+      ),
+      select,
+      textarea
+    ) {
+    font-size: max(16px, 1rem);
+  }
+
+  /* Taps answer at once rather than after the wait for a double-tap zoom. */
+  .agency-site :is(a, button, summary, label, select) {
+    touch-action: manipulation;
+  }
+}
