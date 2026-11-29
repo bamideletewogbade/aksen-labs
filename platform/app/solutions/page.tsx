@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { SiteFooter, SiteNav } from '@/components/site-chrome';
 import { Reveal } from '@/components/agency-motion';
-import { StageBoard } from '@/components/stage-board';
+import { JourneyStages } from '@/components/journey-stages';
 import { journey, services, type JourneyStage } from '@/lib/agency-content';
 
 export const metadata: Metadata = {
@@ -122,14 +122,13 @@ export default function ServicesPage() {
                 </div>
               </Reveal>
               <Reveal delay={190}>
+                {/* The "+ Need something that does not exist yet?" link left
+                    on 29 Nov 2026: the same question closes the page, and
+                    the opening reads lighter with one hint instead of two. */}
                 <p className="wd-hint">
                   <span aria-hidden="true">↳</span> Tap any message on the phone
                   to see what we do about it.
                 </p>
-                <a href="#something-new" className="wd-extra">
-                  <span aria-hidden="true">+</span>
-                  Need something that does not exist yet?
-                </a>
               </Reveal>
             </div>
 
@@ -192,60 +191,10 @@ export default function ServicesPage() {
             </Reveal>
           </div>
         </section>
-        <section
-          id="capabilities"
-          className="agency-container refresh-capabilities"
-        >
-          {/* Each stage leads with the leak, then shows one case moving
-              through it as a board of who acts, so the reader sees where the
-              decisions land instead of reading it. The list of what we look
-              after follows, shorter, because the board already shows most of
-              it. Reworked 26 Nov 2026. */}
-          {journey.map((stage, index) => (
-            <Reveal key={stage.id} delay={index * 40}>
-              <article className="refresh-capability wd-stage" id={stage.id}>
-                <div className="refresh-capability-title">
-                  <span className="refresh-small-index">{stage.number}</span>
-                  <h2>{stage.name}</h2>
-                  <p>{stage.question}</p>
-                </div>
-                <p className="svc-leak">
-                  <span>Where buyers slip away</span>
-                  {stage.leak}
-                </p>
-                <StageBoard stage={stage.id} />
-                <div className="wd-stage-foot">
-                  <div>
-                    <p className="wd-stage-label">What we look after</p>
-                    <ul>
-                      {stage.covers.map((item) => (
-                        <li key={item}>
-                          <Check size={16} />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="wd-stage-links">
-                    <Link
-                      className="agency-text-link"
-                      href={`/agent-mapper?service=${stage.serviceId}`}
-                    >
-                      Start with this one <ArrowUpRight size={17} />
-                    </Link>
-                    {/* The front desk replay on See it work shows this stage
-                        as a conversation, so the stage points at it. */}
-                    {stage.id === 'reach' && (
-                      <Link className="agency-text-link" href="/see-it-work">
-                        Watch it handle an order <ArrowUpRight size={17} />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </section>
+        {/* The four stages, as one journey you scroll along. Reworked
+            29 Nov 2026 because the stacked version read as a wall of text;
+            the reasoning is in components/journey-stages.tsx. */}
+        <JourneyStages />
 
         {custom && (
           <section className="refresh-soft-band" id="something-new">

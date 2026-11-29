@@ -1,72 +1,30 @@
-'use client';
-
 /**
- * "What you get": the screens a client actually receives, one per stage of the
+ * "What you get": the screen a client actually receives for each stage of the
  * journey, drawn with sample data (26 Nov 2026).
  *
- * These replace the live tools that used to sit on See it work. A drawn screen
- * cannot fail in front of a visitor and shows only what Aksen delivers today:
- * a website or shop with its admin, one inbox for every enquiry, the order
- * record with the Paystack check, and the monthly page of numbers. Every
+ * These replaced the live tools that used to sit on See it work. A drawn
+ * screen cannot fail in front of a visitor and shows only what Aksen delivers
+ * today: a website or shop with its admin, one inbox for every enquiry, the
+ * order record with the Paystack check, and the monthly page of numbers. Every
  * figure is labelled as a sample; none is a client's.
+ *
+ * Since 29 Nov 2026 each screen sits inside its own stage on What we do,
+ * instead of in a tabbed block on a separate page that told the four stages a
+ * second time. The bullet points that came with each tab went too: they said
+ * what the stage's "What we look after" list already says.
  */
 
-import {
-  ArrowUpRight,
-  Check,
-  CreditCard,
-  MessageCircle,
-  Package,
-  UserRound,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useState, type ReactElement } from 'react';
-import { journey, type JourneyStage } from '@/lib/agency-content';
+import { CreditCard, MessageCircle, Package } from 'lucide-react';
+import type { ReactElement } from 'react';
+import type { JourneyStage } from '@/lib/agency-content';
 
-type Panel = {
-  id: JourneyStage['id'];
-  title: string;
-  points: string[];
+/** What the screen is, in a few words, shown above it. */
+export const screenTitles: Record<JourneyStage['id'], string> = {
+  find: 'Your shop online, with an admin you run yourself',
+  reach: 'One inbox, and every enquiry answered',
+  buy: 'Orders written down, payments checked',
+  know: 'One page of numbers, every month',
 };
-
-const panels: Panel[] = [
-  {
-    id: 'find',
-    title: 'Your shop online, with an admin you run yourself',
-    points: [
-      'A website or shop that works well on a phone',
-      'Products, prices and stock you update in minutes',
-      'Profiles and reviews kept current, so search and AI assistants describe you correctly',
-    ],
-  },
-  {
-    id: 'reach',
-    title: 'One inbox, and every enquiry answered',
-    points: [
-      'WhatsApp and website messages in one place',
-      'Routine questions answered from your price list, at any hour',
-      'Anything unusual marked for you, with the details already gathered',
-    ],
-  },
-  {
-    id: 'buy',
-    title: 'Orders written down, payments checked',
-    points: [
-      'Every order recorded with the details the job needs',
-      'Paystack payment links, and payment confirmed before anything ships',
-      'Each customer’s history in one place',
-    ],
-  },
-  {
-    id: 'know',
-    title: 'One page of numbers, every month',
-    points: [
-      'Enquiries, orders and where your buyers came from',
-      'What buyers asked most, in their own words',
-      'The next leak worth fixing, priced before any work starts',
-    ],
-  },
-];
 
 function ShopScreen() {
   return (
@@ -215,72 +173,20 @@ function NumbersScreen() {
   );
 }
 
-const screens: Record<Panel['id'], () => ReactElement> = {
+const screens: Record<JourneyStage['id'], () => ReactElement> = {
   find: ShopScreen,
   reach: InboxScreen,
   buy: OrderScreen,
   know: NumbersScreen,
 };
 
-export function WhatYouGet() {
-  const [active, setActive] = useState<Panel['id']>('reach');
-  const panel = panels.find((item) => item.id === active) ?? panels[0];
-  const stage = journey.find((item) => item.id === active);
-  const Screen = screens[active];
+/** The drawn screen for one stage, marked as a sample. */
+export function StageScreen({ stage }: { stage: JourneyStage['id'] }) {
+  const Screen = screens[stage];
   return (
-    <div className="wg">
-      <div
-        className="wg-tabs"
-        role="tablist"
-        aria-label="What you get, by stage"
-      >
-        {journey.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            id={`wg-tab-${item.id}`}
-            aria-selected={item.id === active}
-            aria-controls="wg-panel"
-            className={item.id === active ? 'is-active' : ''}
-            onClick={() => setActive(item.id)}
-          >
-            <span aria-hidden="true">{item.number}</span>
-            {item.name}
-          </button>
-        ))}
-      </div>
-      <div
-        className="wg-panel"
-        id="wg-panel"
-        role="tabpanel"
-        aria-labelledby={`wg-tab-${active}`}
-      >
-        <div className="wg-copy">
-          <h3>{panel.title}</h3>
-          <ul>
-            {panel.points.map((point) => (
-              <li key={point}>
-                <Check size={16} aria-hidden="true" />
-                {point}
-              </li>
-            ))}
-          </ul>
-          {stage && (
-            <p className="wg-decide">
-              <UserRound size={15} aria-hidden="true" />
-              {stage.decide}
-            </p>
-          )}
-          <Link className="agency-text-link" href={`/solutions#${active}`}>
-            More on {stage?.name.toLowerCase()} <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        <div className="wg-stage" aria-hidden="true">
-          <Screen />
-          <span className="wg-sample">Sample screen · not a client’s data</span>
-        </div>
-      </div>
+    <div className="wg-stage">
+      <Screen />
+      <span className="wg-sample">Sample screen · not a client’s data</span>
     </div>
   );
 }

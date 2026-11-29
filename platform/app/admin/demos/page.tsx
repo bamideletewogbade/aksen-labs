@@ -31,8 +31,8 @@ export default function Page() {
             this page.
           </p>
         </div>
-        <Link href="/see-it-work#free-tools" prefetch={false}>
-          See the public demos <ArrowUpRight size={16} />
+        <Link href="/solutions" prefetch={false}>
+          See what the public site shows <ArrowUpRight size={16} />
         </Link>
       </header>
 

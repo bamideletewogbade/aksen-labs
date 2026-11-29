@@ -104,9 +104,9 @@ export default async function AdminPage() {
               : 'The public front desk cannot reach its AI model.'}
           </strong>
           <span>
-            Visitors on See it work are getting the simpler backup answers.
-            Check <code>AI_GATEWAY_API_KEY</code> (or{' '}
-            <code>OPENROUTER_API_KEY</code>) in the site’s settings
+            Visitors are getting the simpler backup answers. Check{' '}
+            <code>AI_GATEWAY_API_KEY</code> (or <code>OPENROUTER_API_KEY</code>)
+            in the site’s settings
             {desk.state === 'failing'
               ? `. Last failure ${new Intl.DateTimeFormat('en', {
                   day: 'numeric',
@@ -117,8 +117,8 @@ export default async function AdminPage() {
                 }).format(desk.since)} UTC.`
               : '.'}
           </span>
-          <Link href="/see-it-work#front-desk" prefetch={false}>
-            Try the desk <ArrowUpRight size={14} />
+          <Link href="/admin/settings" prefetch={false}>
+            Open settings <ArrowUpRight size={14} />
           </Link>
         </div>
       )}

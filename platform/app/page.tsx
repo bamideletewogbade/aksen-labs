@@ -9,13 +9,19 @@ import { WhatsAppLink } from '@/components/whatsapp-link';
 import { journey } from '@/lib/agency-content';
 
 /**
- * The homepage argues the identity adopted 26 November 2026, in five sections:
+ * The homepage argues the identity adopted 26 November 2026, in four sections:
  *
  *   1. Hero          the promise, and one buyer's journey with a leak found and fixed
  *   2. One team      why one team beats four vendors who each own one piece
- *   3. How we work   one leak first, at a fixed price, then the rest monthly
- *   4. One leak      the WhatsApp enquiry followed end to end, and where the line sits
- *   5. Start here    the free assessment
+ *   3. One leak      the WhatsApp enquiry followed end to end, and where the line sits
+ *   4. Start here    the free assessment, and in one line what follows it
+ *
+ * A fifth, "How we work" (free, then a fixed price, then monthly), went on
+ * 29 Nov 2026: Pricing tells the same three steps with the price beside each,
+ * under the same heading. Start here keeps the reassurance in one sentence
+ * and links there. Each page now answers one question: this one "is it for
+ * me?", What we do "what exactly would you do?", Pricing "what does it cost
+ * and how do we start?", About "who are you?".
  *
  * The full footer follows, as on the inner pages: it is pinned and the page
  * lifts off it, ending on "Where are you losing customers?". Section 5 asks
@@ -42,33 +48,6 @@ const vendors = [
   {
     who: 'A spreadsheet',
     gap: 'Updated when somebody remembers.',
-  },
-];
-
-const steps = [
-  {
-    number: '01',
-    price: 'Free',
-    title: 'We find your biggest leak',
-    body: 'We look at your business from the buyer’s side: your listings, your replies, your order process and what Google and ChatGPT say about you. If nothing is worth fixing, we tell you.',
-    lit: 1,
-    tone: 'is-leak',
-  },
-  {
-    number: '02',
-    price: 'Fixed price',
-    title: 'We fix that one thing',
-    body: 'Scope, price and timing agreed in writing before work starts. You see it working on your own products and prices before you rely on it.',
-    lit: 1,
-    tone: 'is-fix',
-  },
-  {
-    number: '03',
-    price: 'Monthly',
-    title: 'Then we look after the rest',
-    body: 'Once the first fix is working, we take on the next stage and send you the numbers every month: what buyers asked, what converted, what to fix next.',
-    lit: 4,
-    tone: 'is-fix',
   },
 ];
 
@@ -151,53 +130,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 3. How we work: one leak first, then the rest. */}
-        <section id="how-we-work" className="refresh-soft-band">
-          <div className="agency-container refresh-section">
-            <Reveal className="refresh-section-heading">
-              <div>
-                <p className="agency-eyebrow">HOW WE WORK</p>
-                <h2>
-                  Start with one leak.
-                  <br />
-                  <em>Then the rest.</em>
-                </h2>
-              </div>
-              <p>
-                You do not hand a stranger your whole business on day one. You
-                start with one fix, see it work, then decide what comes next.
-              </p>
-            </Reveal>
-
-            <ol className="jw-steps">
-              {steps.map((step, index) => (
-                <Reveal
-                  as="li"
-                  key={step.number}
-                  delay={index * 70}
-                  className="jw-step"
-                >
-                  <div className="jw-step-head">
-                    <span className="jw-step-num">{step.number}</span>
-                    <span className="jw-step-price">{step.price}</span>
-                  </div>
-                  <div className={`jw-meter ${step.tone}`} aria-hidden="true">
-                    {journey.map((stage, i) => (
-                      <span
-                        key={stage.id}
-                        className={i < step.lit ? 'is-lit' : ''}
-                      />
-                    ))}
-                  </div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* 4. One leak fixed end to end, paired with where the line sits. */}
+        {/* 3. One leak fixed end to end, paired with where the line sits.
+            The one worked example on the site: What we do links here rather
+            than telling it again. */}
         <section
           id="one-enquiry"
           className="agency-container refresh-section refresh-flow"
@@ -248,9 +183,9 @@ export default function Home() {
 
         {/* A "Try it yourself" grid of free AI tools sat here until 26 Nov
             2026. Live tools can fail in front of a visitor, so the public
-            pages show the work instead (see /see-it-work). */}
+            pages show the work instead (see What we do). */}
 
-        {/* 5. One clear closing offer: the free assessment. */}
+        {/* 4. One clear closing offer: the free assessment. */}
         <section className="agency-container refresh-section refresh-why">
           <Reveal className="refresh-why-copy">
             <p className="agency-eyebrow">START HERE</p>
@@ -263,6 +198,12 @@ export default function Home() {
               That is what the free assessment is for. We check all four places
               buyers slip away, show you what we found and where we would start.
               You decide what happens next.
+            </p>
+            {/* What used to be the "How we work" section, in one line. */}
+            <p className="home-next">
+              If a fix is worth doing, you get a fixed price in writing before
+              any work starts, and we only take on the rest once it is working.{' '}
+              <Link href="/pricing#how">See the steps and prices</Link>
             </p>
             <ul className="jc-leaks" aria-label="What the assessment checks">
               {leaks.map((leak) => (

@@ -11,7 +11,17 @@ import { journey } from '@/lib/agency-content';
  * "we look after how customers find you, reach you and buy from you, and start
  * with the one place you lose the most customers".
  *
- * The headline stays still. The card on the right is the argument in motion: one
+ * Since 29 Nov 2026 the headline moves with the card, at the founder's
+ * request. "More customers from" stays put and its ending names the demand an
+ * owner already has at the stage the card is showing: the people searching,
+ * the messages on their phone, the orders in their chats, the money spent on
+ * adverts. The lead's first sentence follows the same stage. All four
+ * versions sit in one grid cell, so the tallest sets the height and the
+ * buttons below never jump. A screen reader hears the steady line, "the
+ * demand you already have", instead of a heading that changes every seven
+ * seconds.
+ *
+ * The card on the right is the argument in motion: one
  * buyer travels the journey, slips away at one stage, the fix appears, and the
  * buyer carries on to the end. Each stage also says what a person still decides,
  * because "AI prepares, a person decides" is the line the company turns on.
@@ -122,17 +132,41 @@ export function JourneyHero() {
             </Reveal>
 
             <Reveal delay={60}>
-              <h1 id="home-title" className="jh-title">
-                More customers from the demand <em>you already have.</em>
+              <h1 id="home-title" className="jh-title jh-title-live">
+                More customers from{' '}
+                <span className="sr-only">the demand you already have.</span>
+                <span className="jh-rotor" aria-hidden="true">
+                  {stages.map((item, index) => (
+                    <span
+                      key={item.id}
+                      className={index === active ? 'is-on' : ''}
+                    >
+                      <em>{item.heroEnd}</em>
+                    </span>
+                  ))}
+                </span>
               </h1>
             </Reveal>
 
             <Reveal delay={110}>
-              <p className="jh-lead">
-                We look after how customers find you, reach you and buy from
-                you. We start with the one place you are losing the most
-                customers, fix it, and show you the numbers every month.
-              </p>
+              <div className="jh-lead jh-lead-live">
+                <span className="sr-only">
+                  We look after how customers find you, reach you and buy from
+                  you.
+                </span>
+                <span className="jh-rotor" aria-hidden="true">
+                  {stages.map((item, index) => (
+                    <span
+                      key={item.id}
+                      className={index === active ? 'is-on' : ''}
+                    >
+                      {item.heroLead}
+                    </span>
+                  ))}
+                </span>{' '}
+                We start with the one place you are losing the most customers,
+                and fix that first.
+              </div>
             </Reveal>
 
             <Reveal delay={150}>
@@ -141,7 +175,7 @@ export function JourneyHero() {
                   Find my biggest leak (free){' '}
                   <ArrowUpRight size={18} strokeWidth={1.75} />
                 </Link>
-                <Link className="agency-text-link" href="#how-we-work">
+                <Link className="agency-text-link" href="#one-enquiry">
                   See how it works <ArrowDown size={16} strokeWidth={1.75} />
                 </Link>
               </div>

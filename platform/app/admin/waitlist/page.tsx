@@ -103,7 +103,7 @@ export default async function AdminWaitlistPage() {
               : 'People who asked to be told when a product opens, newest first. The products page captures these; nothing is sent to them automatically.'}
           </p>
         </div>
-        <Link href="/about#our-products" prefetch={false}>
+        <Link href="/contact#our-products" prefetch={false}>
           Open the live page <ArrowUpRight size={16} />
         </Link>
       </header>

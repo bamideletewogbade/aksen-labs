@@ -16,11 +16,13 @@ import { Reveal } from './agency-motion';
 // two merged there; Aksen Careers, which is for jobseekers, moved to About.
 // Approach was the pricing stages told without prices, so it merged into
 // Pricing. /agents still exists as the deep dive, linked from where it fits.
+// 29 Nov 2026: See it work merged into What we do, and About became Contact.
+// Three questions, three pages: what would you do for me, what does it cost,
+// how do I reach you (and who will I be talking to).
 const navItems = [
   { href: '/solutions', label: 'What we do' },
-  { href: '/see-it-work', label: 'See it work' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
 ];
 function Wordmark() {
   return (
@@ -207,14 +209,14 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
             <br />
             reach you and buy from you.
           </p>
-          {/* The board sits here rather than in the main nav, which was cut to
-              six on purpose. This group is the "things you can do" list, and
-              asking for something is one of them. */}
+          {/* The board sits here rather than in the main nav, which is kept
+              short on purpose. This group is the "things you can do" list,
+              and asking for something is one of them. */}
           <div>
-            <Link href="/see-it-work">
-              Watch a front desk at work <ArrowUpRight size={15} />
+            <Link href="/#one-enquiry">
+              Follow one enquiry, start to finish <ArrowUpRight size={15} />
             </Link>
-            <Link href="/see-it-work#what-you-get">
+            <Link href="/solutions#capabilities">
               The screens you get <ArrowUpRight size={15} />
             </Link>
             <Link href="/agents">

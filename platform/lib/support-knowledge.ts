@@ -40,23 +40,24 @@ export function supportArticles(): SupportArticle[] {
   return [
     {
       // Rewritten 26 Nov 2026: public pages show the work instead of inviting
-      // visitors to test live tools, so the assistant points to See it work.
+      // visitors to test live tools. 29 Nov 2026: See it work merged into What
+      // we do, and the worked example lives on the homepage.
       id: 'business-agents',
       source:
-        'Written in lib/support-knowledge.ts. The replay is components/desk-replay.tsx; the screens are components/what-you-get.tsx.',
-      title: 'See it work',
-      href: '/see-it-work',
+        'Written in lib/support-knowledge.ts. The example is components/home-flow.tsx; the screens are components/what-you-get.tsx inside components/journey-stages.tsx.',
+      title: 'What we do, with the screens you get',
+      href: '/solutions',
       keywords:
-        'demo see it work example show how does it work front desk agent tools try test free whatsapp order',
+        'demo see it work example show how does it work front desk agent tools try test free whatsapp order screens',
       content:
-        'The See it work page shows a front desk handling one WhatsApp enquiry from first message to paid order, including passing a discount request to the owner, and the screens a client receives: their shop and admin, one inbox, the order record with the Paystack check, and the monthly page of numbers. It uses a sample shop and sample data. The best way to see it on your own business is the free assessment. No paid agent subscription is offered.',
+        'The What we do page takes each stage of the customer journey in turn: where buyers slip away, one example of it being handled with the one decision left to the owner, and the screen a client receives: their shop and admin, one inbox, the order record with the Paystack check, and the monthly page of numbers. The homepage follows one WhatsApp enquiry from first message to paid order, for a shop, a hotel, a school or a service business. Both use sample businesses and sample data. The best way to see it on your own business is the free assessment. No paid agent subscription is offered.',
     },
     {
       id: 'agency',
       source:
         'agencyDescription in lib/agency-content.ts, plus a note written here.',
       title: 'About Aksen',
-      href: '/about',
+      href: '/contact',
       keywords:
         'aksen agency nigeria ghana africa location who company what do you do',
       content:
@@ -109,7 +110,7 @@ export function supportArticles(): SupportArticle[] {
       id: 'catalog',
       source: 'products and freeTools in lib/product-catalog.ts.',
       title: 'Aksen products',
-      href: '/see-it-work',
+      href: '/contact',
       keywords:
         // "cv forge" and "folio" stay: the product answered to both before it
         // opened as Aksen Careers, and anyone who saw it then will ask by the
@@ -126,19 +127,22 @@ export function supportArticles(): SupportArticle[] {
                 )}. ${p.limits || ''} ${p.href ? `Page: ${p.href}` : 'No public address yet; it cannot be used from this site.'}`,
           )
           .join('\n') +
-        '\nTo see the client work, use the See it work page.' +
+        '\nTo see what Aksen does for a business, use the What we do page.' +
         '\nThese agency service prices are not product subscriptions. No public paid launch or guaranteed ATS score or hiring outcome is established.',
     },
     {
+      // 29 Nov 2026: no client is named here. This text reaches the public
+      // assistant, and client records never reach public assets; the client
+      // this entry used to name has not agreed to be an example.
       id: 'examples',
       source:
-        'Written in lib/support-knowledge.ts. Deliberately cautious: TFS is a proposal, not a delivered case study.',
-      title: 'Industry scenarios',
-      href: '/industries',
+        'Written in lib/support-knowledge.ts. Deliberately cautious: no published case studies exist yet.',
+      title: 'Examples and past work',
+      href: '/#one-enquiry',
       keywords:
-        'tfs frame shop examples case study client result portfolio proof furniture retail restaurant',
+        'examples case study client result portfolio proof past work testimonials furniture retail restaurant hotel school',
       content:
-        'The Frame Shop (TFS) connected-commerce example is a proposed, illustrative system, not evidence of a completed client delivery. Examples explain how customer enquiries, custom sizing, checkout and workshop handoffs could connect. Do not claim measured savings, testimonials or past results.',
+        'The examples on this site use sample businesses and sample data, and say so. Aksen does not publish client names, results or testimonials without a measured outcome and the client’s written permission, and none is published yet. Do not name any client, and do not claim measured savings, testimonials or past results. To see what the work would look like on the visitor’s own business, suggest the free assessment.',
     },
     {
       id: 'support',
@@ -155,11 +159,11 @@ export function supportArticles(): SupportArticle[] {
       source:
         'Written in lib/support-knowledge.ts. The scenarios are supportScenarios, lower in the same file.',
       title: 'How a front desk works',
-      href: '/see-it-work',
+      href: '/agents',
       keywords:
-        'demo demonstrate whatsapp chatbot agent assistant automate voice test',
+        'demo demonstrate whatsapp chatbot agent assistant automate voice test front desk',
       content:
-        'The support demonstration uses fictional Cedar Home catalogue and order facts, or fictional Cedar Studio booking facts. It demonstrates answering from approved information, asking for missing information and handing off to a person. It does not send WhatsApp messages, create real orders, reserve appointments or connect a live phone number. A live WhatsApp deployment requires an agreed scope, business account/channel setup, approved knowledge, integration credentials, testing and handoff arrangements. This assistant is text based; voice and image input are not enabled here.',
+        'A front desk answers WhatsApp and website enquiries from the business’s approved prices and policies, asks for missing details, writes up the order and passes anything else to a person: discounts, custom prices, dates not already approved, complaints. The How our front desks work page explains it, and the homepage follows one enquiry end to end with a sample business. Nothing on this site sends WhatsApp messages, creates real orders or reserves appointments. A live WhatsApp deployment requires an agreed scope, business account/channel setup, approved knowledge, integration credentials, testing and handoff arrangements. This assistant is text based; voice and image input are not enabled here.',
     },
   ];
 }

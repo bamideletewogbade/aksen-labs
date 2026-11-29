@@ -17,8 +17,8 @@ export default async function AgentUseCasePage({
       <SiteNav />
       <main id="main-content">
         <div className="agency-container refresh-back">
-          <Link className="agency-text-link" href="/see-it-work">
-            <ArrowLeft size={16} /> All AI examples
+          <Link className="agency-text-link" href="/agents">
+            <ArrowLeft size={16} /> How our front desks work
           </Link>
         </div>
         <PageIntro

@@ -10,7 +10,11 @@ import { redirect } from 'next/navigation';
  *
  * 26 Nov 2026: moved again, to /see-it-work, beside the demos. "What does this
  * look like where I work" is a way of seeing it, not a list of services.
+ *
+ * 29 Nov 2026: See it work merged into What we do and its sector scenarios
+ * went, since the homepage's worked example already lets a reader pick shops,
+ * hotels, schools or service businesses. So this lands there.
  */
 export default function IndustriesPage() {
-  redirect('/see-it-work#your-sector');
+  redirect('/#one-enquiry');
 }

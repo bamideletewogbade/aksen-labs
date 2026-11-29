@@ -6,7 +6,9 @@ import { permanentRedirect } from 'next/navigation';
  * Aksen Careers moved to About, because it is for jobseekers rather than for
  * the business owners the rest of the site speaks to. The address stays alive
  * so links already shared still land somewhere useful.
+ *
+ * 29 Nov 2026: straight to What we do, since See it work merged into it.
  */
 export default function ProductsPage() {
-  permanentRedirect('/see-it-work');
+  permanentRedirect('/solutions');
 }

@@ -15,7 +15,7 @@ mkdirSync(output, { recursive: true });
 
 const routes = (
   process.env.ROUTES ||
-  '/,/see-it-work,/solutions,/pricing,/about,/blog,/agents,/agent-mapper,/business-agents,/changelog,/feedback,/order-demo,/support-demo,/workspace-demo,/privacy'
+  '/,/solutions,/pricing,/contact,/blog,/agents,/agent-mapper,/business-agents,/changelog,/feedback,/order-demo,/support-demo,/workspace-demo,/privacy'
 ).split(',');
 
 const browser = await chromium.launch();

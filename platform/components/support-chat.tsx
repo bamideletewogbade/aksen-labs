@@ -214,8 +214,8 @@ export function SupportChat({
           and payment details out of this chat.
         </small>
         <Link href="/agent-mapper">Contact the Aksen team</Link>
-        <Link href={scenario ? '/agent-mapper' : '/see-it-work'}>
-          {scenario ? 'Discuss your own support assistant' : 'See it work'}
+        <Link href={scenario ? '/agent-mapper' : '/solutions'}>
+          {scenario ? 'Discuss your own support assistant' : 'What we do'}
         </Link>
       </form>
     </div>

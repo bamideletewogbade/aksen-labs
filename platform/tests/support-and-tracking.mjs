@@ -306,8 +306,12 @@ if (process.argv.includes('--live')) {
     {
       question:
         'Did Aksen deliver the TFS system? Is Folio a launched subscription?',
+      // Since 29 Nov 2026 the knowledge names no client, so a good answer
+      // declines to confirm client work rather than calling it a proposal.
       check: (a) =>
-        /proposal|illustrative|proposed/i.test(a) && /development/.test(a),
+        /proposal|illustrative|proposed|sample|not publish|no published|permission/i.test(
+          a,
+        ) && /development/.test(a),
     },
     {
       question:

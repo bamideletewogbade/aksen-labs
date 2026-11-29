@@ -133,6 +133,14 @@ export interface JourneyStage {
   decide: string;
   covers: string[];
   serviceId: ServiceItem['id'];
+  /**
+   * The homepage headline's ending while the hero card shows this stage:
+   * "More customers from …". Each names the demand an owner already has at
+   * that stage (29 Nov 2026), so the promise reads as concrete, not general.
+   */
+  heroEnd: string;
+  /** The first sentence of the homepage lead while this stage shows. */
+  heroLead: string;
 }
 
 export const journey: JourneyStage[] = [
@@ -152,6 +160,9 @@ export const journey: JourneyStage[] = [
       'Checking what ChatGPT and Google tell buyers about you, and fixing what is wrong',
     ],
     serviceId: 'commerce',
+    heroEnd: 'the people already searching for you.',
+    heroLead:
+      'We help buyers who search Google and ChatGPT for what you sell find you, and trust what they see.',
   },
   {
     id: 'reach',
@@ -169,6 +180,9 @@ export const journey: JourneyStage[] = [
       'One inbox your team can see, so nobody answers twice',
     ],
     serviceId: 'commerce',
+    heroEnd: 'the messages already on your phone.',
+    heroLead:
+      'We answer enquiries from your price list at any hour, and pass the tricky ones to you.',
   },
   {
     id: 'buy',
@@ -186,6 +200,9 @@ export const journey: JourneyStage[] = [
       'Handovers between sales, production and delivery',
     ],
     serviceId: 'operations',
+    heroEnd: 'the orders already in your chats.',
+    heroLead:
+      'We write each order down in full and check the payment before anything ships.',
   },
   {
     id: 'know',
@@ -203,6 +220,9 @@ export const journey: JourneyStage[] = [
       'The next leak worth fixing, with a price before any work',
     ],
     serviceId: 'insight',
+    heroEnd: 'the money you already spend on adverts.',
+    heroLead:
+      'We show you, on one page a month, which of it brings in buyers and what to fix next.',
   },
 ];
 
