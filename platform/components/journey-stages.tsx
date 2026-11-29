@@ -260,7 +260,7 @@ export function JourneyStages() {
                 <div className="jstage-links">
                   <Link
                     className="agency-text-link jstage-start"
-                    href={`/agent-mapper?service=${stage.serviceId}`}
+                    href={`/agent-mapper?stage=${stage.id}`}
                   >
                     Start with this one <ArrowUpRight size={17} />
                   </Link>

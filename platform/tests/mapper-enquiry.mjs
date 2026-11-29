@@ -162,4 +162,38 @@ assert.match((await refused.json()).error, /not on the list/);
 assert.equal(globalThis.captured, null);
 assert.equal((await send({ ...diagnostic, email: 'nope' })).status, 400);
 
+// An optional WhatsApp number (29 Nov 2026): kept as typed, carried in the
+// summary the founder reads and in the detail; absent is fine; something
+// that is not a phone number is refused before anything is captured.
+globalThis.captured = null;
+assert.equal(
+  (await send({ ...diagnostic, whatsapp: ' 0803  123 4567 ' })).status,
+  201,
+);
+assert.equal(globalThis.captured.detail.whatsapp, '0803 123 4567');
+assert.match(globalThis.captured.summary, /WhatsApp too: 0803 123 4567/);
+globalThis.captured = null;
+assert.equal((await send({ ...diagnostic, whatsapp: '' })).status, 201);
+assert.equal(globalThis.captured.detail.whatsapp, undefined);
+assert.doesNotMatch(globalThis.captured.summary, /WhatsApp too/);
+for (const bad of ['call me', '12', '+234 803 123 4567 890 12']) {
+  globalThis.captured = null;
+  const response = await send({ ...diagnostic, whatsapp: bad });
+  assert.equal(response.status, 400, bad);
+  assert.match((await response.json()).error, /WhatsApp number/);
+  assert.equal(globalThis.captured, null);
+}
+
+// Links from What we do tick the matching problem in advance.
+const { presetFrom } = await import(modules['@/lib/mapper-questions']);
+assert.deepEqual(presetFrom({ stage: 'reach' }), {
+  problem: 'customers',
+  from: 'Reach you',
+});
+assert.equal(presetFrom({ stage: 'find' }).problem, 'leads');
+assert.equal(presetFrom({ service: 'products' }).problem, 'product');
+// "commerce" covers both finding and reaching, so it ticks nothing.
+assert.equal(presetFrom({ service: 'commerce' }), undefined);
+assert.equal(presetFrom({ stage: ['reach'] }), undefined);
+
 console.log('mapper-enquiry: all checks passed');

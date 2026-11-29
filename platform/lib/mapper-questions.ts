@@ -144,9 +144,11 @@ export const trackingTools = [
 ] as const;
 
 export const ANOTHER_MARKET = 'Another African country';
+// Nigeria first since the move to Lagos (29 Nov 2026). Order only: the
+// server checks membership, so a stored answer still parses.
 export const markets = [
-  'Ghana',
   'Nigeria',
+  'Ghana',
   'Kenya or East Africa',
   'South Africa or Southern Africa',
   ANOTHER_MARKET,
@@ -282,7 +284,7 @@ export const mapperSteps: MapperStep[] = [
         id: 'sells',
         kind: 'text',
         label: 'What do you sell, in a few words?',
-        placeholder: 'For example, custom picture frames and wall decor',
+        placeholder: 'For example, shea butter and skincare',
         limit: TEXT_LIMITS.sells,
         optional: true,
       },
@@ -416,6 +418,35 @@ export const mapperSteps: MapperStep[] = [
     ],
   },
 ];
+
+/**
+ * The problem to tick in advance, from the link the visitor followed: a
+ * stage on What we do ("?stage=reach") or a capability ("?service=insight").
+ * Those links used to carry the hint and the page ignored it, so someone who
+ * had just read "Reach you" was asked from scratch which problem hurts.
+ * "commerce" maps to nothing: it covers both finding and reaching.
+ */
+export function presetFrom(params: {
+  stage?: unknown;
+  service?: unknown;
+}): { problem: ProblemId; from: string } | undefined {
+  const stages: Record<string, { problem: ProblemId; from: string }> = {
+    find: { problem: 'leads', from: 'Find you' },
+    reach: { problem: 'customers', from: 'Reach you' },
+    buy: { problem: 'profit', from: 'Buy from you' },
+    know: { problem: 'profit', from: 'Know what works' },
+  };
+  const services: Record<string, { problem: ProblemId; from: string }> = {
+    products: { problem: 'product', from: 'Something new' },
+    operations: { problem: 'profit', from: 'Buy from you' },
+    insight: { problem: 'profit', from: 'Know what works' },
+  };
+  if (typeof params.stage === 'string' && stages[params.stage])
+    return stages[params.stage];
+  if (typeof params.service === 'string' && services[params.service])
+    return services[params.service];
+  return undefined;
+}
 
 const clean = (value: unknown, limit: number) =>
   typeof value === 'string'

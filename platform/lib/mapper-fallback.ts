@@ -326,10 +326,14 @@ export function mapperFallback(intake: MapperIntake): MapperReport {
 
   const volume =
     intake.volume && intake.volume !== 'Not sure'
-      ? ` handling ${intake.volume.toLowerCase()} enquiries or orders a week`
+      ? `, handling ${intake.volume.toLowerCase()} enquiries or orders a week`
       : '';
+  // The play's own wording, not the option the visitor ticked: the options
+  // speak as the owner ("people cannot find us"), and dropped into a
+  // sentence addressed to them it read "find you…, where people cannot find
+  // us".
   const where = lead
-    ? `, mostly where ${lead.symptom.charAt(0).toLowerCase()}${lead.symptom.slice(1)}`
+    ? `, and that ${lead.play.where.charAt(0).toLowerCase()}${lead.play.where.slice(1)}`
     : '';
   const summary =
     `You run a ${businessPhrase(intake).toLowerCase()} business ${teamPhrase(intake.team)}${volume}. You said the main problem is that ${problem.sentence}${where}. Start with the smallest fix for that, try it on real work, then decide what comes next.`

@@ -145,6 +145,28 @@ const usable = (checked: Checked | null): boolean =>
   checked.checkedBy !== 'none' &&
   checked.checks.every((result) => result.verdict !== 'fail');
 
+type RulesReason =
+  | 'off'
+  | 'review'
+  | 'no-key'
+  | 'limit'
+  | 'count-failed'
+  | 'checks-failed';
+
+/**
+ * Whether the public page may call a model at all. Off unless MAPPER_LIVE is
+ * "on" (29 Nov 2026).
+ *
+ * The rule-based report is the designed answer now, not the fallback. It is
+ * built from the visitor's own answers, it is instant, and a person reads
+ * every enquiry before any scope or price is suggested. With the model on, a
+ * dead or expired key cost every visitor several seconds of "Writing your
+ * starting point…" before the same rule-based report arrived anyway, which is
+ * what the logs showed on 29 Nov (AI Gateway 401). The live writer and its
+ * checks stay below for the day it is switched back on deliberately.
+ */
+const liveWriterOn = () => process.env.MAPPER_LIVE?.trim() === 'on';
+
 const packageTiming = (name: string) =>
   name === FREE_ASSESSMENT
     ? 'Free, about an hour'
@@ -160,7 +182,7 @@ function respond(
     checkedBy: Checked['checkedBy'];
     revised: boolean;
     /** Why the rule-based report was used, for the probe and the logs. */
-    reason?: 'no-key' | 'limit' | 'count-failed' | 'checks-failed';
+    reason?: RulesReason;
   },
 ) {
   return NextResponse.json({
@@ -189,9 +211,7 @@ async function POSTHandler(request: Request) {
   if (parsed.error !== undefined)
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   const { intake } = parsed;
-  const rules = (
-    reason: 'no-key' | 'limit' | 'count-failed' | 'checks-failed',
-  ) =>
+  const rules = (reason: RulesReason) =>
     respond(mapperFallback(intake), {
       source: 'rules',
       checks: checkResults({}),
@@ -200,6 +220,11 @@ async function POSTHandler(request: Request) {
       reason,
     });
 
+  if (!liveWriterOn()) return rules('off');
+  // The browser review (tests/e2e/leak-finder-review.mjs) asks for the rules
+  // so a test run never spends on a model, even with the writer switched on.
+  if (request.headers.get('x-mapper-review') === 'rules')
+    return rules('review');
   if (!aiConfigured()) return rules('no-key');
   try {
     const db = getDb();

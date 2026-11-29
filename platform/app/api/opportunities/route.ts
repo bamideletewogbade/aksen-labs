@@ -24,6 +24,26 @@ function validEmail(value: unknown) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
 }
 
+/**
+ * An optional WhatsApp number from the free assessment (29 Nov 2026). Most
+ * owners in Lagos answer WhatsApp before email, so a reply there is often the
+ * faster one. Kept as typed apart from spacing: "0803…" and "+234 803…" are
+ * both normal, and guessing a country code would be worse than leaving it.
+ * undefined when absent, null when present but not a phone number.
+ */
+function parseWhatsapp(value: unknown): string | null | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  const typed = value.trim().replace(/\s+/g, ' ').slice(0, 24);
+  const digits = typed.replace(/\D/g, '');
+  if (
+    !/^\+?[\d\s().-]+$/.test(typed) ||
+    digits.length < 7 ||
+    digits.length > 15
+  )
+    return null;
+  return typed;
+}
+
 /** Reserved before anything is stored, so a flood cannot fill the pipeline. */
 async function overLimit(request: Request) {
   const db = getDb();
@@ -46,7 +66,7 @@ async function overLimit(request: Request) {
     return NextResponse.json(
       {
         error:
-          'We cannot accept enquiries this moment. Please try shortly, or email us directly.',
+          'We cannot accept enquiries this moment. Please try shortly, or message us on WhatsApp.',
       },
       { status: 429 },
     );
@@ -80,6 +100,15 @@ async function diagnosticEnquiry(
       { error: 'Enter a valid email address.' },
       { status: 400 },
     );
+  const whatsapp = parseWhatsapp(input.whatsapp);
+  if (whatsapp === null)
+    return NextResponse.json(
+      {
+        error:
+          'That WhatsApp number does not look right. Check it, or leave it empty.',
+      },
+      { status: 400 },
+    );
   const limited = await overLimit(request);
   if (limited) return limited;
 
@@ -96,7 +125,8 @@ async function diagnosticEnquiry(
       ? ' Checker flagged: a person should read the report before replying.'
       : '';
   const problem = problemById(intake.problem).label;
-  const summary = `${pricingPrefix}${intakeSummary(intake)}. ${shownDetail}${review}`;
+  const reachOn = whatsapp ? ` Prefers WhatsApp too: ${whatsapp}.` : '';
+  const summary = `${pricingPrefix}${intakeSummary(intake)}. ${shownDetail}${review}${reachOn}`;
   const captured = await captureLead({
     source: pricingSelection ? 'website_pricing' : 'website_mapper',
     name,
@@ -112,6 +142,7 @@ async function diagnosticEnquiry(
       answerFormat: 'diagnostic-v2',
       problem: intake.problem,
       needsReview: input.needsReview === true,
+      ...(whatsapp ? { whatsapp } : {}),
       ...(pricingSelection ? { pricingPackage: pricingSelection.name } : {}),
     },
   });

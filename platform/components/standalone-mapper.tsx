@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Check, CircleHelp } from 'lucide-react';
-import { NodeMark } from '@/components/ui/node-mark';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, Pencil } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   emptyIntake,
   mapperSteps,
@@ -13,6 +12,7 @@ import {
   type MapperField,
   type MapperIntake,
   type MapperStep,
+  type ProblemId,
 } from '@/lib/mapper-questions';
 import { mapperFallback } from '@/lib/mapper-fallback';
 import {
@@ -22,6 +22,24 @@ import {
   type MapperReport,
 } from '@/lib/mapper-report';
 
+/**
+ * The free assessment, as a short form with a result (rebuilt 29 Nov 2026).
+ *
+ * It used to be drawn as a chat: an "AK" avatar, a green "ready" light and
+ * the visitor's answers as message bubbles. That promised a live agent, which
+ * the rest of the site is careful not to promise, and it read as a bot. It is
+ * a form, so it looks like one: progress at the top, one question at a time,
+ * answers kept as small chips you can tap to change.
+ *
+ * Things learned walking it at 320 to 1440px:
+ * - After Continue the next question started wherever the old one ended, so
+ *   on a phone people landed among the last options. Each step now scrolls
+ *   its question into view and moves focus to it.
+ * - The starting point arrives in well under a second now (the server builds
+ *   it from rules unless MAPPER_LIVE is on), so there is no "writing" or
+ *   "checking" theatre, and no apology for it being rule-based.
+ */
+
 type Result = {
   report: MapperReport;
   packageTiming?: string;
@@ -30,8 +48,7 @@ type Result = {
   needsReview: boolean;
 };
 
-// The server may write, check, rewrite and check again. Its own deadline is
-// under this, so the page only gives up when the connection has.
+// Generous: with the live writer on, the server may write and check twice.
 const WAIT_MS = 90_000;
 
 function answerText(step: MapperStep, draft: DraftIntake) {
@@ -58,14 +75,25 @@ function answerText(step: MapperStep, draft: DraftIntake) {
 
 export function StandaloneMapper({
   pricingSelection,
+  preset,
 }: {
   pricingSelection?: { name: string; price: string };
+  /** The problem ticked in advance, from the page the visitor came from. */
+  preset?: { problem: ProblemId; from: string };
 }) {
   const [includeSelection, setIncludeSelection] = useState(true);
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState<DraftIntake>(emptyIntake);
+  const [draft, setDraft] = useState<DraftIntake>(() => ({
+    ...emptyIntake(),
+    problem: preset?.problem ?? '',
+  }));
   const [showContact, setShowContact] = useState(false);
-  const [contact, setContact] = useState({ name: '', email: '', company: '' });
+  const [contact, setContact] = useState({
+    name: '',
+    email: '',
+    whatsapp: '',
+    company: '',
+  });
   const [saveError, setSaveError] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>(
@@ -73,18 +101,42 @@ export function StandaloneMapper({
   );
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
-  const [waited, setWaited] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   const complete = step === mapperSteps.length;
   const current = mapperSteps[step];
   const blocked = current ? stepProblem(current, draft) : '';
+
+  // Each new step brings its question into view and takes focus, so nobody
+  // lands among the last step's options, and a screen reader hears the new
+  // question. Not on first load: the page should open at its top.
+  useEffect(() => {
+    if (!moved.current) return;
+    // A step brings the whole card to the top, chips included. The finished
+    // starting point brings its own headline there instead: by then seven
+    // chips sit above it, and the card's top would leave it off screen.
+    const node = complete && result ? heading.current : root.current;
+    if (node) {
+      const top = node.getBoundingClientRect().top;
+      // 96px clears the sticky site header.
+      if (top < 80 || top > window.innerHeight * 0.6)
+        window.scrollTo({
+          top: window.scrollY + top - 96,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'auto'
+            : 'smooth',
+        });
+    }
+    heading.current?.focus({ preventScroll: true });
+  }, [step, result, complete]);
 
   useEffect(() => {
     if (!complete) return;
     let cancelled = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), WAIT_MS);
-    const started = Date.now();
-    const ticker = setInterval(() => setWaited(Date.now() - started), 1000);
     fetch('/api/recommendation', {
       signal: controller.signal,
       method: 'POST',
@@ -97,8 +149,8 @@ export function StandaloneMapper({
       .then((data) => {
         if (!cancelled) setResult(data as Result);
       })
-      // The page still has to answer the visitor when the server cannot.
-      // Every step already passed stepProblem, so the draft is a full intake.
+      // The page still answers the visitor when the server cannot: the same
+      // rules run here. Every step already passed stepProblem.
       .catch(() => {
         if (!cancelled)
           setResult({
@@ -110,13 +162,11 @@ export function StandaloneMapper({
       })
       .finally(() => {
         clearTimeout(timeout);
-        clearInterval(ticker);
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
       clearTimeout(timeout);
-      clearInterval(ticker);
       controller.abort();
     };
     // The draft cannot change while complete (editing leaves this state
@@ -154,6 +204,7 @@ export function StandaloneMapper({
   }
 
   function goTo(index: number) {
+    moved.current = true;
     setStep(index);
     setResult(null);
     setShowContact(false);
@@ -162,9 +213,17 @@ export function StandaloneMapper({
     setAcknowledged(false);
   }
 
+  function next() {
+    moved.current = true;
+    // Set here rather than in the effect, so the first render of the
+    // finished state already says it is working.
+    if (step === mapperSteps.length - 1) setLoading(true);
+    setStep(step + 1);
+  }
+
   function restart() {
-    setDraft(emptyIntake());
-    setContact({ name: '', email: '', company: '' });
+    setDraft({ ...emptyIntake(), problem: preset?.problem ?? '' });
+    setContact({ name: '', email: '', whatsapp: '', company: '' });
     goTo(0);
   }
 
@@ -203,425 +262,447 @@ export function StandaloneMapper({
   }
 
   const report = result?.report;
-  const loadingText =
-    waited < 8000
-      ? 'Reading your answers…'
-      : waited < 22000
-        ? 'Writing your starting point…'
-        : 'Checking it against what you told us…';
+  const answered = mapperSteps.slice(0, step);
+  const progress = complete ? 1 : step / mapperSteps.length;
 
   return (
-    <div className="mapper-shell standalone">
-      <div className="mapper-topline">
-        {/* Was a robot face. This is the first thing a visitor meets on the
-            page where they describe their business, and a cartoon robot
-            promises the one thing the rest of the site argues against: a
-            machine doing the deciding. */}
-        <div className="agent-avatar">
-          <NodeMark size={18} />
+    <div className="lf" ref={root} id="start">
+      <div className="lf-top">
+        <p className="lf-count">
+          {complete ? (
+            'Your starting point'
+          ) : (
+            <>
+              Step {step + 1} of {mapperSteps.length}
+              <span> · about three minutes</span>
+            </>
+          )}
+        </p>
+        {/* Decorative: "Step 2 of 7" above already says it in words. */}
+        <div className="lf-progress" aria-hidden="true">
+          <span style={{ transform: `scaleX(${progress})` }} />
         </div>
-        <div>
-          <strong>Find your starting point</strong>
-          <span>
-            {mapperSteps.length} short steps, then an optional enquiry
-          </span>
-        </div>
-        <span className="online">
-          <i /> ready
-        </span>
       </div>
+
       {pricingSelection && includeSelection && (
-        <div className="mapper-pricing-selection">
-          <small>YOUR PRICING ENQUIRY</small>
-          <strong>{pricingSelection.name}</strong>
-          <span>{pricingSelection.price} · Indicative, subject to scope</span>
-          <p>We’ll include this selection with your answers for the team.</p>
+        <div className="lf-selection">
+          <span>
+            <small>You asked about</small>
+            <strong>{pricingSelection.name}</strong>
+            <em>{pricingSelection.price} · indicative, subject to scope</em>
+          </span>
           <button type="button" onClick={() => setIncludeSelection(false)}>
-            Remove selection
+            Remove
           </button>
         </div>
       )}
-      <div className="mapper-thread" aria-live="polite">
-        <div className="agent-message">
-          <span>AK</span>
-          <p>
-            Tell us how the business runs today. We’ll write a short starting
-            point, check it against your answers, and a person on our team will
-            discuss scope and price with you if you send an enquiry.
-          </p>
-        </div>
-        {mapperSteps.map(
-          (answered, index) =>
-            index < step && (
-              <div className="thread-pair" key={answered.prompt}>
-                <div className="user-message">
-                  <span>{answerText(answered, draft)}</span>
-                  <button
-                    type="button"
-                    onClick={() => goTo(index)}
-                    aria-label={`Edit ${answered.prompt}`}
-                  >
-                    Edit
-                  </button>
-                </div>
-              </div>
-            ),
-        )}
-        {!complete ? (
-          <div className="choice-panel">
-            <p className="current-question mapper-step-prompt">
-              {current.prompt}
-            </p>
-            <p className="mapper-choice-hint">{current.hint}</p>
-            {current.fields.map((field) =>
-              field.kind === 'text' ? (
-                <label className="mapper-extra-label" key={field.id}>
-                  {field.label} <span>(optional)</span>
-                  {field.rows ? (
-                    <textarea
-                      value={draft[field.id] as string}
-                      onChange={(event) =>
-                        set(
-                          field.id,
-                          event.target.value.slice(0, field.limit) as never,
-                        )
-                      }
-                      placeholder={field.placeholder}
-                      rows={field.rows}
-                    />
-                  ) : (
-                    <input
-                      value={draft[field.id] as string}
-                      onChange={(event) =>
-                        set(
-                          field.id,
-                          event.target.value.slice(0, field.limit) as never,
-                        )
-                      }
-                      placeholder={field.placeholder}
-                    />
-                  )}
-                </label>
-              ) : (
-                <fieldset className="mapper-choice-fieldset" key={field.id}>
-                  {current.fields.length > 1 && (
-                    <legend className="mapper-field-legend">
-                      {field.label}
-                      {field.optional && <span> (optional)</span>}
-                    </legend>
-                  )}
-                  {current.fields.length === 1 && (
-                    <legend className="sr-only">{field.label}</legend>
-                  )}
-                  <div className="choice-grid">
-                    {field.options(draft).map((option) => {
-                      const value = draft[field.id];
-                      const checked = Array.isArray(value)
-                        ? value.includes(option.value)
-                        : value === option.value;
-                      const full =
-                        field.kind === 'multi' &&
-                        !!field.max &&
-                        (value as string[]).length >= field.max &&
-                        !checked;
-                      return (
-                        <label
-                          className={`mapper-choice${full ? ' is-full' : ''}`}
-                          key={option.value}
-                        >
-                          <input
-                            type={
-                              field.kind === 'single' ? 'radio' : 'checkbox'
-                            }
-                            name={field.id}
-                            checked={checked}
-                            disabled={full}
-                            onChange={() => toggle(field, option.value)}
-                            onClick={() => {
-                              // A radio cannot be unticked by the browser; an
-                              // optional one should be.
-                              if (
-                                field.kind === 'single' &&
-                                field.optional &&
-                                checked
-                              )
-                                toggle(field, option.value);
-                            }}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {field.other &&
-                    (Array.isArray(draft[field.id])
-                      ? (draft[field.id] as string[]).includes(field.other.when)
-                      : draft[field.id] === field.other.when) && (
-                      <label className="mapper-extra-label">
-                        {field.other.label}
-                        <input
-                          value={draft[field.other.id] as string}
-                          onChange={(event) =>
-                            set(
-                              field.other!.id,
-                              event.target.value.slice(0, 120) as never,
-                            )
-                          }
-                          placeholder={field.other.placeholder}
-                        />
-                      </label>
-                    )}
-                </fieldset>
-              ),
-            )}
-            <div className="mapper-step-actions">
-              {step > 0 && (
-                <button
-                  type="button"
-                  className="mapper-back"
-                  onClick={() => goTo(step - 1)}
-                >
-                  <ArrowLeft size={15} /> Back
-                </button>
-              )}
+
+      {answered.length > 0 && (
+        <ul className="lf-answers" aria-label="Your answers so far">
+          {answered.map((item, index) => (
+            <li key={item.prompt}>
               <button
                 type="button"
-                className="continue-button"
-                disabled={!!blocked}
-                title={blocked || undefined}
-                onClick={() => {
-                  // Set here rather than in the effect, so the first render
-                  // of the finished state already says it is working.
-                  if (step === mapperSteps.length - 1) {
-                    setLoading(true);
-                    setWaited(0);
-                  }
-                  setStep(step + 1);
-                }}
+                onClick={() => goTo(index)}
+                aria-label={`Change your answer to: ${item.prompt} (${answerText(item, draft)})`}
               >
-                {step === mapperSteps.length - 1
-                  ? 'See my starting point'
-                  : 'Continue'}{' '}
-                <ArrowRight size={16} />
+                <span>{answerText(item, draft) || 'Skipped'}</span>
+                <Pencil size={13} aria-hidden="true" />
               </button>
-            </div>
-            <div className="mapper-progress">
-              <span
-                style={{
-                  width: `${((step + 1) / mapperSteps.length) * 100}%`,
-                }}
-              />
-            </div>
-            <small>
-              Step {step + 1} of {mapperSteps.length}
-            </small>
-          </div>
-        ) : (
-          <div className="recommendation-card" aria-busy={loading}>
-            <div className="recommendation-head">
-              <Check size={17} />
-              <span>YOUR STARTING POINT</span>
-            </div>
-            {loading || !result || !report ? (
-              <p className="pilot-loading">{loadingText}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!complete ? (
+        <div className="lf-step">
+          <h2 ref={heading} tabIndex={-1}>
+            {current.prompt}
+          </h2>
+          <p className="lf-hint">{current.hint}</p>
+          {preset &&
+            draft.problem === preset.problem &&
+            current.fields.some((field) => field.id === 'problem') && (
+              <p className="lf-preset">
+                Ticked for you because you came from{' '}
+                <strong>{preset.from}</strong>. Change it if it is not right.
+              </p>
+            )}
+          {current.fields.map((field) =>
+            field.kind === 'text' ? (
+              <label className="lf-text" key={field.id}>
+                <span>
+                  {field.label} <em>optional</em>
+                </span>
+                {field.rows ? (
+                  <textarea
+                    value={draft[field.id] as string}
+                    onChange={(event) =>
+                      set(
+                        field.id,
+                        event.target.value.slice(0, field.limit) as never,
+                      )
+                    }
+                    placeholder={field.placeholder}
+                    rows={field.rows}
+                  />
+                ) : (
+                  <input
+                    value={draft[field.id] as string}
+                    onChange={(event) =>
+                      set(
+                        field.id,
+                        event.target.value.slice(0, field.limit) as never,
+                      )
+                    }
+                    placeholder={field.placeholder}
+                  />
+                )}
+              </label>
             ) : (
-              <>
-                <h3>{report.headline}</h3>
-                {result.source === 'rules' && (
-                  <p className="mapper-fallback-note">
-                    This version is built from your choices by fixed rules,
-                    because a written one could not be checked against your
-                    answers just now. A person on our team reads every enquiry
-                    before suggesting a scope.
+              <fieldset className="lf-group" key={field.id}>
+                <legend
+                  className={current.fields.length > 1 ? undefined : 'sr-only'}
+                >
+                  {field.label}
+                  {field.optional && <em> optional</em>}
+                  {field.kind === 'multi' && field.max && (
+                    <em> up to {field.max}</em>
+                  )}
+                </legend>
+                <div className="lf-choices">
+                  {field.options(draft).map((option) => {
+                    const value = draft[field.id];
+                    const checked = Array.isArray(value)
+                      ? value.includes(option.value)
+                      : value === option.value;
+                    const full =
+                      field.kind === 'multi' &&
+                      !!field.max &&
+                      (value as string[]).length >= field.max &&
+                      !checked;
+                    return (
+                      <label
+                        className={`lf-choice${checked ? ' is-on' : ''}${full ? ' is-full' : ''}`}
+                        key={option.value}
+                      >
+                        <input
+                          type={field.kind === 'single' ? 'radio' : 'checkbox'}
+                          name={field.id}
+                          checked={checked}
+                          disabled={full}
+                          onChange={() => toggle(field, option.value)}
+                          onClick={() => {
+                            // A radio cannot be unticked by the browser; an
+                            // optional one should be.
+                            if (
+                              field.kind === 'single' &&
+                              field.optional &&
+                              checked
+                            )
+                              toggle(field, option.value);
+                          }}
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {field.other &&
+                  (Array.isArray(draft[field.id])
+                    ? (draft[field.id] as string[]).includes(field.other.when)
+                    : draft[field.id] === field.other.when) && (
+                    <label className="lf-text">
+                      <span>{field.other.label}</span>
+                      <input
+                        value={draft[field.other.id] as string}
+                        onChange={(event) =>
+                          set(
+                            field.other!.id,
+                            event.target.value.slice(0, 120) as never,
+                          )
+                        }
+                        placeholder={field.other.placeholder}
+                      />
+                    </label>
+                  )}
+              </fieldset>
+            ),
+          )}
+          {/* Sticky on a phone, so Continue is never a scroll away from the
+              option just tapped. */}
+          <div className="lf-actions">
+            {step > 0 && (
+              <button
+                type="button"
+                className="lf-back"
+                onClick={() => goTo(step - 1)}
+              >
+                <ArrowLeft size={16} /> Back
+              </button>
+            )}
+            <button
+              type="button"
+              className="lf-next"
+              disabled={!!blocked}
+              aria-describedby={blocked ? 'lf-blocked' : undefined}
+              onClick={next}
+            >
+              {step === mapperSteps.length - 1
+                ? 'See my starting point'
+                : 'Continue'}{' '}
+              <ArrowRight size={17} />
+            </button>
+            {blocked && (
+              <span id="lf-blocked" className="sr-only">
+                {blocked}
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="lf-result" aria-busy={loading}>
+          {loading || !result || !report ? (
+            <output className="lf-loading">
+              Putting your starting point together…
+            </output>
+          ) : (
+            <>
+              <p className="lf-eyebrow">
+                <Check size={15} aria-hidden="true" /> Your starting point
+              </p>
+              <h2 ref={heading} tabIndex={-1}>
+                {report.headline}
+              </h2>
+              <p className="lf-summary">{report.summary}</p>
+              <p className="lf-note">
+                Built from your answers. A person at Aksen reads every enquiry
+                before suggesting any scope or price.
+              </p>
+
+              <section className="lf-block">
+                <h3>Where it slips</h3>
+                <ul className="lf-leaks">
+                  {report.leaks.map((leak) => (
+                    <li key={leak.where}>
+                      <strong>{leak.where}</strong>
+                      <span>{leak.evidence}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="lf-block lf-free">
+                <h3>Free, and yours to do this week</h3>
+                <ul>
+                  {report.doThisWeek.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="lf-block lf-fix">
+                <h3>The first fix we could build</h3>
+                <strong>{report.firstFix.title}</strong>
+                <p>{report.firstFix.what}</p>
+                {report.firstFix.whyFirst && (
+                  <p className="lf-why">
+                    <b>Why first:</b> {report.firstFix.whyFirst}
                   </p>
                 )}
-                <p>{report.summary}</p>
-
-                <section className="mapper-report-section">
-                  <h4>Where it slips</h4>
-                  <ul className="mapper-leaks">
-                    {report.leaks.map((leak) => (
-                      <li key={leak.where}>
-                        <strong>{leak.where}</strong>
-                        <span>{leak.evidence}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section className="mapper-report-section">
-                  <h4>This week, on your own</h4>
-                  <ul className="mapper-diy">
-                    {report.doThisWeek.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </section>
-
-                <div className="pilot-workflow">
-                  <small>FIRST FIX WE COULD BUILD</small>
-                  <strong>{report.firstFix.title}</strong>
-                  <span>{report.firstFix.what}</span>
-                  {report.firstFix.whyFirst && (
-                    <span className="mapper-why">
-                      Why first: {report.firstFix.whyFirst}
-                    </span>
+                <p className="lf-package">
+                  {report.firstFix.package === FREE_ASSESSMENT ? (
+                    <>
+                      Next step: the free assessment. No build is suggested yet.
+                    </>
+                  ) : (
+                    <>
+                      Closest package: <b>{report.firstFix.package}</b>
+                      {result.packageTiming
+                        ? `, usually ${result.packageTiming}`
+                        : ''}
+                      . <Link href="/pricing">See indicative prices</Link>. A
+                      person quotes after the free assessment.
+                    </>
                   )}
-                  <span className="mapper-package">
-                    {report.firstFix.package === FREE_ASSESSMENT ? (
-                      <>
-                        Next step: the free assessment. No build is suggested
-                        yet.
-                      </>
-                    ) : (
-                      <>
-                        Closest package: {report.firstFix.package}
-                        {result.packageTiming
-                          ? `, usually ${result.packageTiming}`
-                          : ''}
-                        . <Link href="/pricing">Indicative prices</Link>. A
-                        person quotes after the free assessment.
-                      </>
-                    )}
-                  </span>
-                </div>
-                <ol className="pilot-steps">
+                </p>
+              </section>
+
+              <section className="lf-block">
+                <h3>How it would go</h3>
+                <ol className="lf-steps">
                   {report.steps.map((pilotStep) => (
                     <li key={pilotStep}>{pilotStep}</li>
                   ))}
                 </ol>
-                <dl className="pilot-guardrails">
-                  <div>
-                    <dt>How to measure it</dt>
-                    <dd>{report.measure}</dd>
-                  </div>
-                  <div>
-                    <dt>Leave until later</dt>
-                    <dd>{report.notYet}</dd>
-                  </div>
-                  <div>
-                    <dt>Your team stays in control</dt>
-                    <dd>{report.humanControl}</dd>
-                  </div>
-                </dl>
-                {report.questions.length > 0 && (
-                  <section className="mapper-report-section">
-                    <h4>What we would ask you on a call</h4>
-                    <ul className="mapper-diy">
-                      {report.questions.map((question) => (
-                        <li key={question}>{question}</li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                {result.source === 'live' && result.checks.length > 0 && (
-                  <div className="mapper-checks">
-                    <small>CHECKED AGAINST YOUR ANSWERS</small>
-                    <ul>
-                      {result.checks.map((item) => (
-                        <li key={item.id} data-verdict={item.verdict}>
-                          {item.verdict === 'pass' ? (
-                            <Check size={13} aria-label="Passed" />
-                          ) : (
-                            <CircleHelp
-                              size={13}
-                              aria-label="A person will check this"
-                            />
-                          )}
-                          {item.label}
-                        </li>
-                      ))}
-                    </ul>
-                    {result.needsReview && (
-                      <p>
-                        Where the check was unsure, a person on our team reads
-                        it before anything is suggested to you.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-            <div className="recommendation-actions">
-              <button
-                className="continue-button"
-                disabled={loading || !report}
-                onClick={() => setShowContact(true)}
-              >
-                Enquire about this <ArrowRight size={16} />
-              </button>
-              <button onClick={restart}>Start again</button>
-            </div>
-            {showContact && status !== 'saved' && (
-              <form className="contact-continuation" onSubmit={save}>
-                <p>
-                  <strong>How can our team reach you?</strong>
-                  <br />
-                  Send your answers and this starting point with a reply address
-                  so we can discuss the work.
-                </p>
-                <label>
-                  Your name
-                  <input
-                    required
-                    value={contact.name}
-                    onChange={(event) =>
-                      setContact({ ...contact, name: event.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  Email address
-                  <input
-                    required
-                    type="email"
-                    value={contact.email}
-                    onChange={(event) =>
-                      setContact({ ...contact, email: event.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  Business or project <span>(optional)</span>
-                  <input
-                    value={contact.company}
-                    onChange={(event) =>
-                      setContact({ ...contact, company: event.target.value })
-                    }
-                  />
-                </label>
-                <button disabled={status === 'saving'}>
-                  {status === 'saving' ? 'Sending…' : 'Send my enquiry'}{' '}
-                  <ArrowRight size={15} />
-                </button>
-                <small className="mapper-privacy">
-                  We use your details to reply to this enquiry.{' '}
-                  <Link href="/privacy">How we handle your information</Link>.
-                </small>
-                {status === 'error' && (
-                  <small role="alert">
-                    {saveError ||
-                      'We couldn’t confirm your enquiry. Please try again.'}
-                  </small>
-                )}
-              </form>
-            )}
-            {status === 'saved' && (
-              <div className="saved-state">
-                <Check size={18} />
+              </section>
+
+              <dl className="lf-facts">
                 <div>
-                  <strong>We’ve received your enquiry.</strong>
-                  <span>
-                    {acknowledged
-                      ? 'A confirmation is on its way to your email. A person will read your answers and reply to that address. No project has been booked yet.'
-                      : 'A person will read your answers and reply by email to discuss the next step. No project has been booked yet.'}
-                  </span>
+                  <dt>How to measure it</dt>
+                  <dd>{report.measure}</dd>
                 </div>
+                <div>
+                  <dt>Leave until later</dt>
+                  <dd>{report.notYet}</dd>
+                </div>
+                <div>
+                  <dt>You stay in control</dt>
+                  <dd>{report.humanControl}</dd>
+                </div>
+              </dl>
+
+              {report.questions.length > 0 && (
+                <section className="lf-block">
+                  <h3>What we would ask you on a call</h3>
+                  <ul>
+                    {report.questions.map((question) => (
+                      <li key={question}>{question}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {result.source === 'live' && result.checks.length > 0 && (
+                <div className="lf-checks">
+                  <h3>Checked against your answers</h3>
+                  <ul>
+                    {result.checks.map((item) => (
+                      <li key={item.id} data-verdict={item.verdict}>
+                        {item.verdict === 'pass' ? (
+                          <Check size={14} aria-label="Passed" />
+                        ) : (
+                          <CircleHelp
+                            size={14}
+                            aria-label="A person will check this"
+                          />
+                        )}
+                        {item.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+
+          {status !== 'saved' && (
+            <div className="lf-send">
+              {!showContact ? (
+                <>
+                  <p>
+                    <strong>Want a person to look at this?</strong> Send it to
+                    us and we reply with what we found and where we would start.
+                    Free, and it commits you to nothing.
+                  </p>
+                  <div className="lf-send-actions">
+                    <button
+                      type="button"
+                      className="lf-next"
+                      disabled={loading || !report}
+                      onClick={() => setShowContact(true)}
+                    >
+                      Send this to Aksen <ArrowRight size={17} />
+                    </button>
+                    <button type="button" className="lf-back" onClick={restart}>
+                      Start again
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <form className="lf-form" onSubmit={save}>
+                  <p>
+                    <strong>Where should we reply?</strong> Your answers and
+                    this starting point come with it.
+                  </p>
+                  <label>
+                    <span>Your name</span>
+                    <input
+                      required
+                      autoComplete="name"
+                      value={contact.name}
+                      onChange={(event) =>
+                        setContact({ ...contact, name: event.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    <span>Email address</span>
+                    <input
+                      required
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      value={contact.email}
+                      onChange={(event) =>
+                        setContact({ ...contact, email: event.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    <span>
+                      WhatsApp number <em>optional</em>
+                    </span>
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      placeholder="For example, 0803 123 4567"
+                      value={contact.whatsapp}
+                      onChange={(event) =>
+                        setContact({
+                          ...contact,
+                          whatsapp: event.target.value.slice(0, 24),
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    <span>
+                      Business name <em>optional</em>
+                    </span>
+                    <input
+                      autoComplete="organization"
+                      value={contact.company}
+                      onChange={(event) =>
+                        setContact({ ...contact, company: event.target.value })
+                      }
+                    />
+                  </label>
+                  <button className="lf-next" disabled={status === 'saving'}>
+                    {status === 'saving' ? 'Sending…' : 'Send my enquiry'}{' '}
+                    <ArrowRight size={17} />
+                  </button>
+                  <small className="lf-privacy">
+                    We use these details only to reply to this enquiry.{' '}
+                    <Link href="/privacy">How we handle your information</Link>.
+                  </small>
+                  {status === 'error' && (
+                    <p className="lf-error" role="alert">
+                      {saveError ||
+                        'We could not confirm your enquiry. Please try again, or message us on WhatsApp.'}
+                    </p>
+                  )}
+                </form>
+              )}
+            </div>
+          )}
+
+          {status === 'saved' && (
+            <output className="lf-saved">
+              <Check size={20} aria-hidden="true" />
+              <div>
+                <strong>We have your enquiry.</strong>
+                <span>
+                  {acknowledged
+                    ? 'A confirmation is on its way to your email. A person will read your answers and reply there. Nothing is booked yet.'
+                    : 'A person will read your answers and reply by email. Nothing is booked yet.'}
+                </span>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+            </output>
+          )}
+        </div>
+      )}
     </div>
   );
 }

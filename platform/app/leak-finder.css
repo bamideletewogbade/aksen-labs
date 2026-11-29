@@ -1,0 +1,783 @@
+/* ----------------------------------------------------------------------
+   The free assessment, /agent-mapper (29 Nov 2026).
+   Markup in app/agent-mapper/page.tsx and components/standalone-mapper.tsx.
+
+   Its own class names (lf-*), so nothing here fights the older mapper rules
+   still in globals.css and readability.css. Light, like the rest of the
+   site; the old tool was a dark chat panel.
+   ---------------------------------------------------------------------- */
+
+.lf-page {
+  --lf-ink: #10261d;
+  --lf-green: #175b3b;
+  --lf-lime: #c2f576;
+  --lf-line: #dfe6dc;
+  --lf-muted: #4f6157;
+  --lf-soft: #f6f8f3;
+}
+
+/* ---- the opening: short, so the first question is near the top ---- */
+
+.lf-intro {
+  padding-top: clamp(28px, 5vw, 64px);
+  padding-bottom: clamp(18px, 2.5vw, 28px);
+}
+.refresh-site .lf-intro h1 {
+  max-width: 16ch;
+  margin: 10px 0 12px;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  color: var(--lf-ink);
+}
+.refresh-site .lf-intro > p:not(.agency-eyebrow) {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--lf-muted);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.lf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+/* ---- the tool ---- */
+
+.refresh-site .lf {
+  position: relative;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid #10261d14;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 40px -24px #10261d33;
+  color: var(--lf-ink);
+  scroll-margin-top: 96px;
+}
+
+.lf-top {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.refresh-site .lf-count {
+  margin: 0;
+  font:
+    600 0.8rem/1.3 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lf-green);
+}
+.lf-count span {
+  color: var(--lf-muted);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lf-progress {
+  height: 5px;
+  border-radius: 99px;
+  background: #eef1ec;
+  overflow: hidden;
+}
+.lf-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lf-green), #4f9a62);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A package carried over from Pricing. */
+.lf-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdf6e6;
+  border: 1px solid #f0d08e;
+}
+.lf-selection span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lf-selection small {
+  color: #8a5a12;
+  font-size: 0.8rem;
+}
+.lf-selection em {
+  font-style: normal;
+  color: #6b5a2f;
+  font-size: 0.85rem;
+}
+.lf-selection button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e3c27c;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a3a16;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Answers so far, as chips you can tap to change. */
+.lf-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.lf-answers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid #cfe5c4;
+  border-radius: 999px;
+  background: #eef6e8;
+  color: var(--lf-ink);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.lf-answers button span {
+  overflow-wrap: anywhere;
+}
+.lf-answers button svg {
+  flex: none;
+  color: var(--lf-green);
+}
+.lf-answers button:hover {
+  border-color: var(--lf-green);
+  background: #e3f0da;
+}
+
+/* ---- one step ---- */
+
+.refresh-site .lf-step h2,
+.refresh-site .lf-result h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--lf-ink);
+  outline: none;
+}
+.lf-step h2:focus-visible,
+.lf-result h2:focus-visible {
+  outline: 2px solid var(--lf-green);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.refresh-site .lf-hint {
+  margin: 8px 0 20px;
+  max-width: 60ch;
+  color: var(--lf-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.refresh-site .lf-preset {
+  margin: -6px 0 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdf6e6;
+  color: #4a3a16;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.lf-group {
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+.refresh-site .lf-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lf-ink);
+}
+.lf-group legend em,
+.lf-text em {
+  margin-left: 4px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--lf-muted);
+  font-size: 0.9rem;
+}
+.lf-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+.refresh-site .lf-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--lf-line);
+  border-radius: 14px;
+  background: var(--lf-soft);
+  color: var(--lf-ink);
+  font-size: 1rem;
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.lf-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lf-green);
+  cursor: pointer;
+}
+.lf-choice:hover {
+  border-color: #9fc3a6;
+}
+.refresh-site .lf-choice.is-on {
+  border-color: var(--lf-green);
+  background: #eef6e8;
+  box-shadow: 0 0 0 1px var(--lf-green) inset;
+}
+.lf-choice.is-full {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lf-choice:has(input:focus-visible) {
+  outline: 2px solid var(--lf-green);
+  outline-offset: 2px;
+}
+
+.refresh-site .lf-text {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.refresh-site .lf-text > span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lf-ink);
+}
+.refresh-site .lf :is(input:not([type='radio'], [type='checkbox']), textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--lf-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.refresh-site .lf textarea {
+  resize: vertical;
+}
+.refresh-site
+  .lf
+  :is(input:not([type='radio'], [type='checkbox']), textarea):focus {
+  outline: none;
+  border-color: var(--lf-green);
+  box-shadow: 0 0 0 3px #175b3b26;
+}
+.refresh-site .lf ::placeholder {
+  color: #8a988f;
+}
+
+/* ---- buttons ---- */
+
+.lf-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.refresh-site .lf-next,
+.refresh-site .lf-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease;
+}
+.refresh-site .lf-next {
+  margin-left: auto;
+  border: 0;
+  background: var(--lf-green);
+  color: #fff;
+}
+.lf-next:hover:not(:disabled) {
+  background: #124a30;
+}
+.lf-next:active:not(:disabled),
+.lf-back:active {
+  transform: scale(0.98);
+}
+.refresh-site .lf-next:disabled {
+  background: #c9d3cb;
+  color: #f4f7f1;
+  cursor: not-allowed;
+}
+.refresh-site .lf-back {
+  border: 1.5px solid var(--lf-line);
+  background: #fff;
+  color: var(--lf-ink);
+}
+
+/* ---- the result ---- */
+
+.refresh-site .lf-loading {
+  display: block;
+  margin: 0;
+  padding: 28px 0;
+  color: var(--lf-muted);
+  font-size: 1.05rem;
+}
+.refresh-site .lf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font:
+    600 0.8rem/1.3 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lf-green);
+}
+.refresh-site .lf-summary {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  color: #24382e;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.refresh-site .lf-note {
+  margin: 14px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--lf-lime);
+  color: var(--lf-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.lf-block {
+  margin-top: 28px;
+}
+.refresh-site .lf-block h3,
+.refresh-site .lf-checks h3 {
+  margin: 0 0 12px;
+  font:
+    600 0.8rem/1.3 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lf-muted);
+}
+.refresh-site .lf-block ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.refresh-site .lf-block ul li {
+  position: relative;
+  padding-left: 18px;
+  color: #24382e;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.lf-block ul li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4f9a62;
+}
+.refresh-site .lf-leaks li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 14px;
+  background: #fbf1ee;
+  border: 1px solid #ecd2c8;
+}
+.lf-leaks li::before {
+  display: none;
+}
+.refresh-site .lf-leaks strong {
+  color: #4a2a20;
+  font-size: 1rem;
+}
+.refresh-site .lf-leaks span {
+  color: #7a4a3a;
+  font-size: 0.92rem;
+}
+.lf-free {
+  padding: 18px;
+  border-radius: 16px;
+  background: #eef6e8;
+}
+.lf-free ul li::before {
+  background: var(--lf-green);
+}
+.lf-fix {
+  padding: 20px;
+  border: 1.5px solid var(--lf-green);
+  border-radius: 16px;
+}
+.refresh-site .lf-fix > strong {
+  display: block;
+  font-size: 1.2rem;
+  letter-spacing: -0.015em;
+}
+.refresh-site .lf-fix p {
+  margin: 8px 0 0;
+  color: #24382e;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.refresh-site .lf-fix .lf-why,
+.refresh-site .lf-fix .lf-package {
+  color: var(--lf-muted);
+  font-size: 0.95rem;
+}
+.lf-package a {
+  color: var(--lf-green);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* Numbered steps. The old list was a two-column grid waiting for a number
+   that never came, which squeezed each sentence into a 27px column. */
+.lf-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lf-step;
+}
+.refresh-site .lf-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  color: #24382e;
+  font-size: 1rem;
+  line-height: 1.55;
+  counter-increment: lf-step;
+}
+.lf-steps li::before {
+  content: counter(lf-step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lf-ink);
+  color: var(--lf-lime);
+  font:
+    600 0.85rem/1 var(--font-geist-mono),
+    monospace;
+}
+
+.lf-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0 0;
+}
+.lf-facts > div {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--lf-soft);
+}
+.refresh-site .lf-facts dt {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--lf-ink);
+}
+.refresh-site .lf-facts dd {
+  margin: 0;
+  color: var(--lf-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.lf-checks {
+  margin-top: 24px;
+}
+.lf-checks ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lf-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.lf-checks li[data-verdict='pass'] svg {
+  color: var(--lf-green);
+}
+
+/* ---- sending it to us ---- */
+
+.lf-send {
+  margin-top: 32px;
+  padding: clamp(18px, 3vw, 26px);
+  border-radius: 18px;
+  background: var(--lf-ink);
+  color: #dfe9df;
+}
+.refresh-site .lf-send p {
+  margin: 0;
+  color: #c4d3c8;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.refresh-site .lf-send p strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #fff;
+  font-size: 1.1rem;
+}
+.lf-send-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.refresh-site .lf-send .lf-next {
+  margin-left: 0;
+  background: var(--lf-lime);
+  color: var(--lf-ink);
+}
+.lf-send .lf-next:hover:not(:disabled) {
+  background: #d2fb93;
+}
+.refresh-site .lf-send .lf-back {
+  border-color: #ffffff33;
+  background: transparent;
+  color: #eef7e7;
+}
+.lf-form {
+  display: grid;
+  gap: 14px;
+}
+.refresh-site .lf-form label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.refresh-site .lf-form label > span {
+  color: #eef7e7;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.refresh-site .lf-form label em {
+  color: #9fb3a6;
+  font-style: normal;
+  font-weight: 400;
+}
+.refresh-site .lf-form .lf-next {
+  justify-self: start;
+}
+.refresh-site .lf-privacy {
+  color: #9fb3a6;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.lf-privacy a {
+  color: #d9f2c0;
+}
+/* Scoped through .lf-send: the panel's own paragraph colour is pale for
+   the dark background and otherwise wins, leaving pale text on pale red. */
+.refresh-site .lf-send .lf-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fbe3dd;
+  color: #7a2416;
+  font-weight: 500;
+}
+
+.lf-saved {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #eef6e8;
+  border: 1px solid #cfe5c4;
+}
+.lf-saved svg {
+  flex: none;
+  color: var(--lf-green);
+}
+.lf-saved div {
+  display: grid;
+  gap: 4px;
+}
+.refresh-site .lf-saved span {
+  color: #24382e;
+  line-height: 1.55;
+}
+
+/* ---- notes beside the tool ---- */
+
+.lf-aside {
+  position: sticky;
+  top: 100px;
+  display: grid;
+  gap: 22px;
+}
+.lf-aside > div {
+  padding-top: 18px;
+  border-top: 1px solid var(--lf-line);
+}
+.lf-aside > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.refresh-site .lf-aside h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--lf-ink);
+}
+.refresh-site .lf-aside p {
+  margin: 0 0 10px;
+  color: var(--lf-muted);
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+/* ---- tablets and phones: one column, notes under the tool ---- */
+
+@media (max-width: 1024px) {
+  .lf-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf-aside {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 18px 28px;
+  }
+  .lf-aside > div,
+  .lf-aside > div:first-child {
+    padding-top: 16px;
+    border-top: 1px solid var(--lf-line);
+  }
+}
+
+@media (max-width: 720px) {
+  .refresh-site .lf {
+    padding: 18px 16px 0;
+    border-radius: 20px;
+  }
+  .lf-facts {
+    grid-template-columns: 1fr;
+  }
+  /* Continue stays in reach while scrolling a long list of options. The
+     right padding leaves room for the "Ask Aksen" button in that corner. */
+  .lf-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -16px;
+    padding: 12px 78px 12px 16px;
+    border-top: 1px solid var(--lf-line);
+    border-radius: 0 0 20px 20px;
+    background: #ffffffee;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .refresh-site .lf-actions .lf-next {
+    flex: 1;
+    padding: 0 16px;
+  }
+  .refresh-site .lf-actions .lf-back {
+    padding: 0 16px;
+  }
+  .lf-result {
+    padding-bottom: 18px;
+  }
+  .lf-send {
+    margin-inline: -4px;
+  }
+  .lf-send-actions .lf-next {
+    flex: 1 1 100%;
+  }
+  .refresh-site .lf-form .lf-next {
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 360px) {
+  .refresh-site .lf-choice {
+    padding: 10px 12px;
+    font-size: 0.97rem;
+  }
+  .refresh-site .lf-actions .lf-back {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-progress span,
+  .lf-next,
+  .lf-back,
+  .lf-choice,
+  .lf-answers button {
+    transition: none;
+  }
+}
