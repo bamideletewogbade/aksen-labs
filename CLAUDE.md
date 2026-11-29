@@ -35,6 +35,7 @@ cd platform && pnpm dev
 - Format `npx oxfmt <files>`, lint `npx oxlint <files>`, typecheck `npx tsc --noEmit`. The repo has pre-existing lint errors in admin components; do not treat them as yours, and do not add more.
 - Test `pnpm test`, or `pnpm test <word>` for the files whose name contains it. Each file in `tests/` is also a plain `node tests/<name>.mjs`. The `*.integration.mjs` ones need `DATABASE_URL` and only ever touch transaction-local temp tables.
 - `pnpm e2e` opens all twenty-two admin screens in a real browser and reports any that fail to render or hydrate. It signs itself in by writing a session row, never by typing the password. It reads the live database unless `E2E_DATABASE_URL` points at a Neon branch, so it looks and does not click.
+- `pnpm e2e --mobile-review` opens every admin screen in a real mobile browser at 390px, reports sideways overflow, small tap targets and fields that make a phone zoom, then checks the phone tab bar and sheets. Screenshots land in `platform/work/admin-mobile-review/`. Phone layout lives in `app/admin/admin-mobile.css` and `components/admin-mobile-chrome.tsx`.
 - Public pages live in `app/`, styled by the per-surface CSS files in `app/*.css`. `refresh.css` carries the public site.
 - Comments explain *why*, in the voice of the surrounding code. Match it.
 

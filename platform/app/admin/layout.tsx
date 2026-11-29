@@ -17,9 +17,31 @@ import './knowledge.css';
 // palette changes; this one is written by hand and survives that.
 import './admin-light.css';
 import './daily-work.css';
-export const metadata = {
+import './admin-mobile.css';
+import { AdminMobileChrome } from '@/components/admin-mobile-chrome';
+import type { Metadata, Viewport } from 'next';
+
+// "Add to Home screen" opens the workspace full screen, like an app, with
+// long-press shortcuts to the four daily screens. The manifest only describes
+// the app; the sign-in in front of every page is unchanged.
+export const metadata: Metadata = {
   title: 'Aksen Workspace',
   robots: { index: false, follow: false },
+  manifest: '/workspace.webmanifest',
+  icons: { apple: '/workspace-apple-icon.png' },
+  appleWebApp: {
+    capable: true,
+    title: 'Aksen',
+    // Not black-translucent: with the top bar sliding away on scroll, the page
+    // would show through behind the clock and battery.
+    statusBarStyle: 'black',
+  },
+};
+// viewport-fit=cover lets the bars reach the screen edges on a notched phone;
+// the safe-area insets in admin-mobile.css keep their contents clear of it.
+export const viewport: Viewport = {
+  themeColor: '#102219',
+  viewportFit: 'cover',
 };
 
 export default async function AdminLayout({
@@ -44,6 +66,10 @@ export default async function AdminLayout({
       <a className="admin-skip" href="#admin-content">
         Skip to admin content
       </a>
+      <AdminMobileChrome
+        name={shownName}
+        signOutPath={chatGPTSignOutPath('/')}
+      />
       <aside className="admin-sidebar">
         <div className="admin-rail-head">
           <Link className="admin-brand" href="/admin" prefetch={false}>

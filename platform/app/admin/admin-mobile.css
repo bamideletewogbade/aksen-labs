@@ -1,0 +1,591 @@
+/* ----------------------------------------------------------------------
+   The workspace on a phone, 29 November 2026.
+
+   Measured first (pnpm e2e --mobile-review, a real mobile browser at 390px):
+   nothing scrolled sideways, so the earlier passes held. What was wrong was
+   the shape. The sidebar became a top bar with a Menu button in the corner a
+   thumb cannot reach; the section tabs wrapped to two rows; and with the page
+   header above them, the first project on Work sat 650px down an 844px
+   screen. 96 fields had text under 16px, which makes a phone zoom the whole
+   page on every tap.
+
+   So below 760px the workspace is drawn as an app: a slim top bar that hides
+   while you read, a tab bar at the thumb, sheets for the rest (see
+   components/admin-mobile-chrome.tsx). Loaded last so it wins over the four
+   stylesheets before it without !important where it can.
+   ---------------------------------------------------------------------- */
+
+/* Never drawn above the phone breakpoint: the sidebar is the navigation. */
+.admin-topbar,
+.admin-tabbar,
+.admin-tabbar-add {
+  display: none;
+}
+
+/* The sheets are dialogs, so they are not in the page until opened and need
+   no hiding. Styled at every width because Escape-closing a sheet that a
+   window resize left open should still look like the sheet it is. */
+.admin-sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: min(82dvh, 720px);
+  margin: 0 auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: #fbfcf9;
+  color: #14402b;
+  box-shadow: 0 -18px 60px #04120b40;
+  overflow: hidden;
+  transition: transform 0.18s ease;
+}
+.admin-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: admin-sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.admin-sheet::backdrop {
+  background: #0a1a1199;
+  backdrop-filter: blur(2px);
+  animation: admin-sheet-fade 0.2s ease;
+}
+@keyframes admin-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes admin-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+.admin-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 16px 10px 22px;
+  touch-action: none;
+}
+.admin-sheet-grip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 4px;
+  background: #c9d3cb;
+}
+.admin-sheet-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.admin-sheet-head button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #edf2ee;
+  color: #33453a;
+  cursor: pointer;
+}
+.admin-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 20px;
+}
+
+/* Quick add: four big rows, a reach apart. */
+.admin-sheet-actions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-sheet-actions a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid #dce2dd;
+  border-radius: 14px;
+  background: #fff;
+  color: #14402b;
+  text-decoration: none;
+}
+.admin-sheet-actions a:active {
+  background: #eef5ea;
+}
+.admin-sheet-actions strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.admin-sheet-actions small {
+  display: block;
+  color: #5a6a60;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.admin-sheet-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e4f3d6;
+  color: #1d5a3c;
+}
+
+/* More: the weekly sections, each one's pages as chips. */
+.admin-sheet-group {
+  padding: 12px 0 14px;
+  border-bottom: 1px solid #e3e8e3;
+}
+.admin-sheet-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px 4px;
+  color: #5a6a60;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-sheet-group > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-sheet-group a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #dce2dd;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f3a2a;
+  font-size: 14px;
+  text-decoration: none;
+}
+.admin-sheet-group a[aria-current='page'] {
+  border-color: #1d5a3c;
+  background: #1d5a3c;
+  color: #fff;
+}
+.admin-sheet-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 10px;
+  padding: 16px 4px 0;
+}
+.admin-sheet-me {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+}
+.admin-sheet-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #bde997;
+  color: #183722;
+  font:
+    22px/1 Georgia,
+    serif;
+}
+.admin-sheet-me > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.admin-sheet-me strong {
+  font-size: 15px;
+}
+.admin-sheet-me a {
+  color: #1d5a3c;
+  font-size: 13px;
+}
+.admin-sheet-site,
+.admin-sheet-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid #dce2dd;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f3a2a;
+  font-size: 14px;
+  text-decoration: none;
+}
+.admin-sheet-signout {
+  color: #8a2c22;
+}
+
+@media screen and (max-width: 760px) {
+  /* The sidebar's job is now split between the top and bottom bars. */
+  .admin-refresh .admin-sidebar {
+    display: none;
+  }
+
+  /* ---- top bar ---- */
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0 14px;
+    background: #102219;
+    color: #eef7e7;
+    box-shadow: 0 1px 0 #2a3c2e;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root[data-chrome='hidden'] .admin-topbar {
+    transform: translateY(-100%);
+  }
+  /* A sheet open means the reader is choosing where to go next. */
+  :root:has(.admin-sheet[open]) .admin-topbar {
+    transform: none;
+  }
+  .admin-topbar-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding-bottom: 4px;
+    border-radius: 9px 9px 9px 0;
+    background: #bde997;
+    color: #183722;
+    font:
+      34px/0.8 Georgia,
+      serif;
+    text-decoration: none;
+  }
+  .admin-topbar-title {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.2;
+  }
+  .admin-topbar-title small {
+    color: #8fa795;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .admin-topbar-title strong {
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-topbar-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #f4c95d;
+    color: #3b2a00;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .admin-topbar-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid #2f4a37;
+    border-radius: 10px;
+    background: transparent;
+    color: #eef7e7;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* ---- tab bar ---- */
+  .admin-tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 65;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: #fbfcf9ee;
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 -1px 0 #dce2dd;
+    transition: transform 0.2s ease;
+  }
+  /* Typing: the keyboard is the bottom of the screen now, and a bar riding on
+     top of it would cover the field being typed into. */
+  :root:has(
+      #admin-content :is(input, textarea, select, [contenteditable]):focus
+    )
+    .admin-tabbar {
+    transform: translateY(110%);
+  }
+  .admin-tabbar a,
+  .admin-tabbar-add {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 0 4px;
+    border: 0;
+    background: none;
+    color: #5a6a60;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .admin-tabbar a[aria-current='page'] {
+    color: #14402b;
+    font-weight: 700;
+  }
+  /* The lit pill sits behind the icon only, Material-style, so the label
+     stays readable and the whole column stays the tap target. */
+  .admin-tabbar a::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 54px;
+    height: 30px;
+    margin-left: -27px;
+    border-radius: 999px;
+    background: #d9efc5;
+    opacity: 0;
+    transform: scaleX(0.5);
+    transition:
+      opacity 0.18s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .admin-tabbar a[aria-current='page']::before {
+    opacity: 1;
+    transform: none;
+  }
+  .admin-tabbar a > svg {
+    position: relative;
+    margin-top: 3px;
+  }
+  .admin-tabbar-add {
+    cursor: pointer;
+  }
+  .admin-tabbar-add > span {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    margin-top: -22px;
+    border-radius: 16px 16px 16px 4px;
+    background: #1d5a3c;
+    color: #eef7e7;
+    box-shadow:
+      0 8px 20px #1d5a3c55,
+      0 0 0 4px #fbfcf9;
+    transition: transform 0.16s ease;
+  }
+  .admin-tabbar-add:active > span {
+    transform: scale(0.92);
+  }
+  .admin-tabbar :focus-visible,
+  .admin-topbar :focus-visible {
+    outline: 2px solid #4f9a62;
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
+  /* Room under the last thing on the page for the bar that floats over it. */
+  .admin-refresh .admin-content {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  /* ---- section tabs: one row that scrolls, not two that wrap ---- */
+  .admin-module-nav {
+    padding: 10px 0 0;
+  }
+  /* The top bar already says which section this is. */
+  .admin-module-nav > span {
+    display: none;
+  }
+  .admin-module-nav > div {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0 16px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .admin-module-nav > div::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-module-nav > div[data-more='end'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  }
+  .admin-module-nav > div[data-more='start'] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent);
+  }
+  .admin-module-nav > div[data-more='both'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 44px,
+      #000 calc(100% - 44px),
+      transparent
+    );
+  }
+  .admin-module-nav a {
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #dce2dd;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    scroll-snap-align: start;
+    white-space: nowrap;
+  }
+  .admin-module-nav a[aria-current='page'] {
+    border-color: #1d5a3c;
+    background: #1d5a3c;
+    color: #fff;
+  }
+
+  /* ---- page header: say what this is in one screenful, not half ---- */
+  .admin-refresh .admin-main {
+    padding: 16px 16px 28px;
+  }
+  .admin-refresh .admin-header {
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+  .admin-refresh .admin-header small {
+    font-size: 11px;
+  }
+  .admin-refresh .admin-header h1 {
+    margin: 4px 0 6px;
+    font-size: 26px;
+  }
+  .admin-refresh .admin-header p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .admin-refresh .admin-header > a {
+    min-height: 44px;
+  }
+
+  /* In-page tabs (Open enquiries / Add a lead and the like) fill the row, so
+     each half is a full-width target rather than a word. */
+  .admin-refresh .admin-tabs-strip {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .admin-refresh .admin-tabs-strip .admin-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* ---- fields: 16px, or the phone zooms the page on every tap ---- */
+  .admin-refresh
+    #admin-content
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='color']
+      ),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
+  .admin-refresh
+    #admin-content
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='color'],
+        [type='file']
+      ),
+      select
+    ) {
+    min-height: 44px;
+  }
+
+  /* Templates set its fields with !important in admin-refresh.css, so the
+     rule above cannot reach them without the same. */
+  .admin-refresh :is(.template-var-grid input, .template-workspace-select) {
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+
+  /* ---- thumb-sized controls ---- */
+  .admin-refresh #admin-content :is(button, summary, [role='button']) {
+    min-height: 40px;
+  }
+  .admin-refresh
+    #admin-content
+    :is(input[type='checkbox'], input[type='radio']) {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Taps answer immediately instead of after the 300ms the browser waits to
+     see whether a second tap makes it a zoom. */
+  .admin-refresh :is(a, button, summary, label, select) {
+    touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sheet,
+  .admin-sheet[open],
+  .admin-sheet::backdrop,
+  .admin-topbar,
+  .admin-tabbar,
+  .admin-tabbar a::before {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .admin-topbar,
+  .admin-tabbar,
+  .admin-sheet {
+    display: none !important;
+  }
+}

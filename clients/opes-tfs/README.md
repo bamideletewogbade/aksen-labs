@@ -6,11 +6,14 @@ First potential Aksen client. Warm introduction: founder Ope was at secondary sc
 
 | | |
 |---|---|
-| Stage | Paid delivery. ₦150,000 deposit paid around 2026-11-14 (founder report, 2026-11-21). |
-| Money | ₦150,000 received. Package, total fee, balance and handover date not yet recorded. |
-| Relationship | Active. First intro call 2026-10-01, client loved the preview build. Founder in Lagos from late November 2026, so meetings can be in person. |
-| Last contact | Not recorded since 2026-10-01 apart from the deposit. |
-| Next | Confirm in writing what the deposit covers, the balance and the handover date; one-page agreement; log delivery hours; ask for two referrals. |
+| Stage | Build basically done (founder report, 2026-11-29). E-commerce website with back office. |
+| Money | ₦270,000 received: ₦150,000 deposit around 2026-11-14, ₦120,000 balance reported 2026-11-29. Founder reports, not provider-verified. No signed scope on file, so whether ₦270,000 is the full agreed fee is not confirmed in writing. |
+| Done | Domain `theframeshop.com.ng` registered for the business. Google Search Console set up. |
+| In progress | Google reviews setup. |
+| Relationship | Active and paying. First intro call 2026-10-01, client loved the preview build. Founder in Lagos from late November 2026, so meetings can be in person. |
+| Last contact | Balance payment, reported 2026-11-29. |
+| Next | Finish Google reviews; record handover and Ope accepting the site; ask for two referrals; offer care and the WhatsApp agent upgrade as a separate agreement. |
+| Admin | Workspace "Ope's TFS / The Frame Shop" and project `tfs-implementation` carry both receipts and the open items. |
 
 ## What is in this folder
 
@@ -28,4 +31,4 @@ Whether the website combines the decor and art lines or splits them. The recomme
 
 ## Standing rule for this folder
 
-Separate what is verified from what is assumed, and label it. Apart from the ₦150,000 deposit reported by the founder on 2026-11-21, nothing here has been confirmed by Ope. Every number below came from a public profile or a search result, not from the business.
+Separate what is verified from what is assumed, and label it. Apart from the ₦150,000 deposit and ₦120,000 balance reported by the founder (2026-11-21 and 2026-11-29), nothing here has been confirmed by Ope. Every number below came from a public profile or a search result, not from the business.

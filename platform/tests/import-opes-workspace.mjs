@@ -3,7 +3,7 @@ import { neon } from '@neondatabase/serverless';
 process.loadEnvFile('.env');
 const q = neon(process.env.DATABASE_URL);
 const businesses =
-  await q`SELECT id FROM business_workspaces WHERE name=${"Ope's TFS · discovery"}`;
+  await q`SELECT id FROM business_workspaces WHERE name IN (${"Ope's TFS · discovery"}, ${"Ope's TFS / The Frame Shop"})`;
 if (businesses.length !== 1)
   throw new Error('Expected exactly one UI-created prospect workspace.');
 const businessId = businesses[0].id;

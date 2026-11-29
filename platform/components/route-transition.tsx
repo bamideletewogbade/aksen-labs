@@ -35,8 +35,10 @@ export function RouteTransition({ children }: { children: ReactNode }) {
       if (!href || !href.startsWith('/') || href.startsWith('//')) return;
       if (link.target && link.target !== '_self') return;
       if (link.hasAttribute('download')) return;
-      // Same page, or an anchor within it, involves no fetch.
-      if (href === pathname || href.startsWith('#')) return;
+      // Same page, or an anchor within it, involves no fetch. That includes
+      // /admin/pipeline#add from /admin/pipeline, which only switches a tab;
+      // counting it as a navigation left the bar running for thirty seconds.
+      if (href.startsWith('#') || href.split('#')[0] === pathname) return;
       setNavigating(true);
     };
     document.addEventListener('click', onClick);

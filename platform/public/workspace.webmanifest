@@ -1,0 +1,22 @@
+{
+  "name": "Aksen Workspace",
+  "short_name": "Aksen",
+  "description": "Enquiries, client work and money for Aksen Labs.",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f1",
+  "theme_color": "#102219",
+  "icons": [
+    { "src": "/workspace-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/workspace-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add an enquiry", "short_name": "Add enquiry", "url": "/admin/pipeline#add", "icons": [{ "src": "/workspace-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sales", "url": "/admin/pipeline", "icons": [{ "src": "/workspace-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Work", "url": "/admin/projects", "icons": [{ "src": "/workspace-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Money", "url": "/admin/money", "icons": [{ "src": "/workspace-icon-192.png", "sizes": "192x192" }] }
+  ]
+}

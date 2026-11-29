@@ -31,8 +31,8 @@ It exists so that the founder and any AI agent working on this business start fr
 | **Base** | Ghana. Open to Nigeria, the rest of Africa and beyond, subject to actual delivery ability |
 | **Run by** | Bishop (founder, and currently the entire delivery team) |
 | **Cash collected, reported 10 October 2026** | GHS 2,100 across two client engagements; not an invoiced-revenue or profit calculation |
-| **Cash collected since, reported 21 November 2026** | ₦150,000 deposit from Ope / The Frame Shop (Lagos), paid around 14 November 2026; package, balance and handover date not yet recorded |
-| **Paying client engagements reported** | Seth / Dinero-Yard, notjustlines, and Ope / The Frame Shop (deposit) |
+| **Cash collected since, reported 21 and 29 November 2026** | ₦270,000 from Ope / The Frame Shop (Lagos): ₦150,000 deposit around 14 November and ₦120,000 balance reported 29 November. No signed scope, so the full agreed fee is not confirmed in writing |
+| **Paying client engagements reported** | Seth / Dinero-Yard, notjustlines, and Ope / The Frame Shop |
 
 **Company structure, confirmed by the founder on 10 October 2026.** Aksen Labs is the mother company. Client services deliver websites and business systems; **learnwithbishop** is the education branch; vertical products and AI solutions address specific operating jobs, including Dinero-Yard and Aksen Careers. Sales, finance, marketing/media and reusable technology support the branches. This is an operating structure, not a claim of separate incorporated subsidiaries, employees or product revenue.
 
@@ -109,7 +109,7 @@ This is the argument the company turns on, so it has to be true inside our own p
 | --- | --- |
 | Seth / Dinero-Yard | Founder reports build completed and GHS 600 cash paid in full on 10 October 2026. Susu is the priority; formal handover and acceptance still to record. |
 | notjustlines | Existing website project awaiting feedback. GHS 1,500 cash collection reported 10 October; total fee and balance unconfirmed. |
-| The Frame Shop (TFS) | Paid delivery. Founder reports a ₦150,000 deposit from Ope around 14 November 2026 (reported 21 November). Which package it covers, the balance and the handover date are not yet recorded. No signed scope or acceptance yet. |
+| The Frame Shop (TFS) | Build basically done, per the founder (29 November 2026): e-commerce website with back office. ₦270,000 received (₦150,000 deposit, ₦120,000 balance). Domain theframeshop.com.ng registered, Google Search Console set up, Google reviews in progress. No signed scope or acceptance yet; handover still to record. |
 | Efe Organics | Founder brief written 6 September. Alberta's cosmetics brand, sells through a reseller, no owned channel. |
 | Ope's TFS group | Same client as The Frame Shop above: three Lagos decor brands, one WhatsApp number, no website. |
 
@@ -344,6 +344,7 @@ Newest first. One line each: what was decided, when, and why.
 
 | Date | Decision |
 | --- | --- |
+| 2026-11-29 | Ope / The Frame Shop paid the ₦120,000 balance, ₦270,000 in total (founder report). Domain theframeshop.com.ng registered for the business and Google Search Console set up; Google reviews in progress. The build is basically done. Recorded in the admin workspace as two receipts on the TFS project. Still not public proof. Next: handover, acceptance in writing, two referrals, then care and the WhatsApp upgrade as a separate agreement. |
 | 2026-11-21 | Ope / The Frame Shop recorded as a paying client on the founder's report of a ₦150,000 deposit (paid around 14 November). TFS moves from proposal to paid delivery. It is still not public proof: no signed scope, acceptance or publication permission. Next: confirm in writing what the deposit covers, the balance and the handover date, and log delivery hours from now. |
 | 2026-09-28 | **The assessment is free for every business.** The aim is to help owners, not to drain their cash before anything is built; money is discussed after the first conversation has found the bottleneck, and only if a fix is worth building. It replaces a paid assessment that this brief priced at GHS 2,500 and the website at GHS 1,500, a mismatch found the same day. Website, support assistant, drafting prompts and templates updated; R-001 and R-008 killed in the ledger; Phase 2 reframed and its exit test left for the founder to set; section 7 item 7 overruled, original kept below. Still to decide: the Nigeria kit's paid Business Check (₦49,900) in `marketing/nigeria-kit/`, not changed because its images are already rendered and may have been shared. |
 | 2026-09-27 | Admin "AI tools" renamed **Free tools** and moved under Sales. It now lists only the three public agents, for two jobs: seeing what a visitor gets and running one on a prospect's notes before a call. "Compare a purchase" deleted. Five generic private tools shelved, not deleted (`shelved: true` in `lib/agent-workbench.ts`): they do nothing a chat assistant does not, and none moves a sale while there are no paying clients. The payment tool removed: told to include a payment link, a model invents one. Paystack lookups now sit on the invoice in Finances, with no model in between. |

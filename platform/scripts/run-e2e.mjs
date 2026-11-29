@@ -117,11 +117,13 @@ try {
 
   const testFiles = process.argv.includes('--ux-review')
     ? ['tests/e2e/admin-ux-review.mjs']
-    : process.argv.includes('--workspace-review')
-    ? ['tests/e2e/workspace-flow-review.mjs']
-    : process.argv.includes('--daily-checks')
-      ? ['tests/e2e/admin-smoke.mjs', 'tests/e2e/daily-record-links.mjs']
-      : ['tests/e2e/admin-smoke.mjs'];
+    : process.argv.includes('--mobile-review')
+      ? ['tests/e2e/admin-mobile-review.mjs']
+      : process.argv.includes('--workspace-review')
+        ? ['tests/e2e/workspace-flow-review.mjs']
+        : process.argv.includes('--daily-checks')
+          ? ['tests/e2e/admin-smoke.mjs', 'tests/e2e/daily-record-links.mjs']
+          : ['tests/e2e/admin-smoke.mjs'];
   let code = 0;
   for (const testFile of testFiles) {
     code = await new Promise((resolve) => {
